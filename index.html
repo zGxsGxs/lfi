@@ -107,6 +107,16 @@ tr.me td{background:var(--tint)}
 .bn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:100%;max-width:480px;max-height:92dvh;margin:auto auto 0;border-radius:24px 24px 0 0}
 dialog::backdrop{background:rgba(4,8,20,.55)}
+dialog[open]{animation:shIn .34s cubic-bezier(.22,.9,.3,1)}dialog[open]::backdrop{animation:bdIn .3s ease}
+dialog.closing{animation:shOut .22s cubic-bezier(.4,0,1,1) forwards}dialog.closing::backdrop{animation:bdOut .22s ease forwards}
+dialog.drag{animation:none;transition:none}
+@keyframes shIn{from{transform:translateY(100%)}to{transform:none}}@keyframes shOut{to{transform:translateY(100%)}}
+@keyframes bdIn{from{opacity:0}}@keyframes bdOut{to{opacity:0}}
+.dl::before{content:"";justify-self:center;width:42px;height:5px;border-radius:3px;background:var(--line);margin:-8px 0 -4px}
+*{-webkit-tap-highlight-color:transparent}
+button.m{transition:background-color .15s,transform .15s;border-radius:12px}button.m:active{background:var(--tint);transform:scale(.985)}
+.ob,.pb,.gb,.lnk,.pill{transition:transform .12s,background-color .15s}.ob:active,.pb:active,.gb:active,.lnk:active,.pill:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){dialog[open],dialog.closing,dialog[open]::backdrop,dialog.closing::backdrop{animation:none}}
 .dl{padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px}
 .dl h3{font-size:22px;font-weight:800}
 .dl label{display:grid;gap:6px;font-weight:600;font-size:15px}
@@ -410,8 +420,15 @@ function bind(r){
 }
 
 // --- dialogs
+{const d=$('#dlg'),nc=d.close.bind(d),noAnim=()=>document.documentElement.dataset.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
+ d.close=function(v){if(!d.open||d._ct)return;if(noAnim()){nc(v);return}d.classList.add('closing');d._ct=setTimeout(()=>{d._ct=0;d.classList.remove('closing');d.style.transform='';nc(v)},210)};
+ d.addEventListener('click',e=>{if(e.target===d)d.close()});
+ d.addEventListener('cancel',e=>{e.preventDefault();d.close()});
+ let y0=null,dy=0;d.addEventListener('touchstart',e=>{y0=d.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
+ d.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0){d.classList.add('drag');d.style.transform=`translateY(${dy}px)`}},{passive:true});
+ d.addEventListener('touchend',()=>{if(y0==null)return;d.classList.remove('drag');if(dy>110){d.style.transition='transform .2s';d.style.transform='translateY(100%)';setTimeout(()=>{d.style.transition='';nc();d.style.transform=''},200)}else{d.style.transition='transform .2s';d.style.transform='';setTimeout(()=>d.style.transition='',200)}y0=null})}
 function openDlg(html,onSubmit,after){
- const d=$('#dlg'),f=$('#df');f.innerHTML=html;
+ const d=$('#dlg'),f=$('#df');if(d._ct){clearTimeout(d._ct);d._ct=0;d.classList.remove('closing');d.style.transform=''}f.innerHTML=html;
  const tok=f.dataset.tok=Math.random();f.onsubmit=ev=>{ev.preventDefault();const a=ev.submitter?.value;if(a==='x'){d.close();return}if(onSubmit(new FormData(f),a)!==false&&f.dataset.tok==tok)d.close()};
  after?.(f);trDom(f);d.showModal();
 }
