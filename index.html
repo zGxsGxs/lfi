@@ -351,12 +351,12 @@ function vJornada(id){
 }
 function vEquipo(){
  const t=teams[fav];
- if(!t)return `<div class="ey">Tu equipo favorito</div><h1 class="tt">Mi equipo</h1><p class="sub">Elige tu equipo para seguir sus partidos y estadísticas.</p>`+teamGrid(true);
+ if(!t)return `<div class="ey">Tu equipo favorito</div><h1 class="tt">Mi equipo</h1><p class="sub">Abre la ficha de un equipo y pulsa «☆ Seguir como mi equipo» para ver aquí sus partidos y estadísticas.</p>`+teamGrid(true);
  return vClub(t.id,true);
 }
 function teamGrid(pick){
  const all=Object.values(teams).sort(tsort);
- return `<h2 class="sec">${pick?'Elige tu equipo':'Equipos de la liga'}</h2><input id="tq" type="search" placeholder="Buscar equipo…" aria-label="Buscar equipo" style="margin-bottom:12px"><div class="tg">${all.map(t=>`<${pick?'button':'a'} class="tc" data-s="${esc(t.name.toLowerCase())}" ${pick?`data-pick="${esc(t.id)}"`:`href="#club-${esc(t.id)}"`}>${badge(null,t.id,1)}<b>${esc(t.name)}</b></${pick?'button':'a'}>`).join('')||'<p class="empty">Aún no hay equipos.</p>'}</div>`;
+ return `<h2 class="sec">${pick?'Elige tu equipo':'Equipos de la liga'}</h2><input id="tq" type="search" placeholder="Buscar equipo…" aria-label="Buscar equipo" style="margin-bottom:12px"><div class="tg">${all.map(t=>`<a class="tc" data-s="${esc(t.name.toLowerCase())}" href="#club-${esc(t.id)}">${badge(null,t.id,1)}<b>${esc(t.name)}</b></a>`).join('')||'<p class="empty">Aún no hay equipos.</p>'}</div>`;
 }
 function vTeams(){
  return `<div class="ey">Base de equipos</div><h1 class="tt">Equipos</h1><p class="sub">Cada equipo existe una sola vez y puede jugar en todas las competiciones y temporadas.</p>${edit?'<div class="org"><button class="ob s" id="newT">+ Nuevo equipo</button></div>':''}`+teamGrid(false);
@@ -659,7 +659,7 @@ const VA={'Fútbol para todos':'Futbol per a tots','Inicio':'Inici','Calendario'
 '← Volver al calendario':'← Tornar al calendari','Desde las':'Des de les','Sede por confirmar':'Seu per confirmar','Instalaciones:':'Instal·lacions:','Instalación por confirmar':'Instal·lació per confirmar','Grupos y partidos':'Grups i partits','Categoría':'Categoria','Partidos':'Partits','Grupo único':'Grup únic','Grupo':'Grup','Campo':'Camp',
 'Esta jornada no existe en la competición elegida.':'Esta jornada no existix en la competició triada.','divisiones':'divisions','división':'divisió','División':'Divisió','Div.':'Div.',
 'Pos':'Pos','Pts':'Pts','Equipo':'Equip','Posición':'Posició','Puntos':'Punts','Estadísticas':'Estadístiques','Goles a favor':'Gols a favor','Goles en contra':'Gols en contra','Victorias':'Victòries','Empates':'Empats','Derrotas':'Derrotes','Temporada':'Temporada','Resultados':'Resultats','Próximos partidos':'Pròxims partits','No hay partidos pendientes.':'No hi ha partits pendents.',
-'Tu equipo favorito':'El teu equip favorit','Todos los partidos de tu equipo en un lugar.':'Tots els partits del teu equip en un lloc.','Elige tu equipo para seguir sus partidos y estadísticas.':'Tria el teu equip per a seguir els seus partits i estadístiques.','Elige tu equipo':'Tria el teu equip','Equipos de la liga':'Equips de la lliga','Buscar equipo…':'Buscar equip…','Aún no hay equipos.':'Encara no hi ha equips.',
+'Tu equipo favorito':'El teu equip favorit','Todos los partidos de tu equipo en un lugar.':'Tots els partits del teu equip en un lloc.','Abre la ficha de un equipo y pulsa «☆ Seguir como mi equipo» para ver aquí sus partidos y estadísticas.':'Obri la fitxa d\'un equip i prem «☆ Seguir com el meu equip» per a veure ací els seus partits i estadístiques.','Elige tu equipo':'Tria el teu equip','Equipos de la liga':'Equips de la lliga','Buscar equipo…':'Buscar equip…','Aún no hay equipos.':'Encara no hi ha equips.',
 'Cambiar equipo':'Canviar equip','☆ Seguir como mi equipo':'☆ Seguir com el meu equip','✓ Mi equipo':'✓ El meu equip','Sin competiciones':'Sense competicions','← Equipos':'← Equips','Este equipo no existe.':'Este equip no existix.',
 'Base de equipos':'Base d\'equips','Cada equipo existe una sola vez y puede jugar en todas las competiciones y temporadas.':'Cada equip existix una sola vegada i pot jugar en totes les competicions i temporades.',
 'Ver todos los equipos de la liga →':'Veure tots els equips de la lliga →','Modo organizador':'Mode organitzador','Cerrar sesión':'Tancar sessió','Elegir mi equipo':'Triar el meu equip','Sin temporada':'Sense temporada',
