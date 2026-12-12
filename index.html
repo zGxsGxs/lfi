@@ -155,6 +155,13 @@ textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;backg
 .phd{display:flex;align-items:center;gap:6px;margin:14px 0 2px;padding:8px 12px;border-radius:10px;background:var(--tint);color:var(--g);font-weight:700;font-size:15px;text-decoration:none}.phd span{margin-left:auto}
 .psec+.psec{margin-top:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.hb{display:flex;gap:6px;margin-left:auto}.hb .pill{padding:0 10px;min-width:44px}
+.spn{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.spt{display:flex;align-items:center;justify-content:center;height:84px;padding:10px;border-radius:14px;background:#fff;border:1px solid var(--line);text-decoration:none}
+.spt img{max-width:100%;max-height:64px;object-fit:contain}
+.ntc{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.ntc:last-child{border-bottom:0}
+.ntc p{margin:0;white-space:pre-wrap}.ntc small{color:var(--mut);font-size:13px}
+.spr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.spr img{width:72px;height:40px;object-fit:contain;background:#fff;border-radius:8px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -166,7 +173,7 @@ textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;backg
  <header class="hd">
   <img class="lgi" src="logo.png" alt="" width="44" height="44">
   <div class="bt"><b>LFI</b><small>Fútbol para todos</small></div>
-  <button class="pill" id="theme">☾ Oscuro</button>
+  <div class="hb"><button class="pill" id="lang" aria-label="Idioma">VAL</button><button class="pill" id="bell" aria-label="Notificaciones">🔔</button><button class="pill" id="theme" aria-label="Tema">☾</button></div>
  </header>
  <div id="demo"></div>
  <div class="sels"><select id="selS" aria-label="Temporada"></select><select id="selC" aria-label="Competición"></select></div>
@@ -187,11 +194,11 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Math.random().toString(36).slice(2,9);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const COLORS=['#1f4fbf','#b3262e','#0b5fb0','#7b3fb5','#d9771b','#127a86','#333d47','#b8237a'];
-let cats={},teams={},db=null,user=null,edit=false,locSel=0,season=ls.get('lfi-s',''),comp=ls.get('lfi-c',''),selCat=ls.get('lfi-cat',''),tab='jornadas',jCat='',fav=ls.get('lfi-fav2','');
-const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
+let meta={},lang=ls.get('lfi-lang','es'),cats={},teams={},db=null,user=null,edit=false,locSel=0,season=ls.get('lfi-s',''),comp=ls.get('lfi-c',''),selCat=ls.get('lfi-cat',''),tab='jornadas',jCat='',fav=ls.get('lfi-fav2','');
+const toast=t=>{const e=$('#toast');e.textContent=tx(t);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
 const D=d=>new Date(d+'T12:00');
 const today=(()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`})();
-const longD=d=>d?D(d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()):'Fecha por confirmar';
+const longD=d=>d?D(d).toLocaleDateString(lang==='va'?'ca-ES':'es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase()):'Fecha por confirmar';
 const hasScore=m=>m.hs!=null&&m.hs!==''&&m.as!=null&&m.as!=='';
 const mStatus=m=>m.status||(hasScore(m)?'played':'pending');
 const played=m=>mStatus(m)==='played'&&hasScore(m);
@@ -251,14 +258,15 @@ function matchHTML(c,j,g,m){
  return edit?`<button class="m" data-m="${esc(c.id)}|${esc(j.id)}|${esc(g.id)}|${esc(m.id)}" aria-label="Editar partido">${inner}</button>`:`<div class="m">${inner}</div>`;
 }
 const jName=j=>j.title||('Jornada '+j.n);
-const jCard=(j,cs)=>{const d=j.date?D(j.date):null;return `<a class="jc" href="#jornada-${esc(j.id)}"><span class="dt">${d?`<b>${d.getDate()}</b><span>${esc(d.toLocaleDateString('es-ES',{month:'short'}).replace('.','').toUpperCase())}</span>`:'<b>?</b><span>FECHA</span>'}</span><span class="ji"><b>${esc(jName(j))}${j.venue?' en '+esc(j.venue):''}</b><span>${esc(j.addr||j.venue||'Sede por confirmar')}</span><span>${esc(catsTxt(cs||j.cats))}</span></span><span class="chev" aria-hidden="true">›</span></a>`};
-const footer=()=>`<p style="margin-top:20px"><a class="lnk" href="#equipos">Ver todos los equipos de la liga →</a></p><p class="foot">${curCats().some(c=>c.demo)?'Prototipo LFI · Datos de ejemplo, no oficiales.':'Liga de Fútbol Inclusivo'}</p>${user&&!Object.keys(cats).length?'<p><button class="ob s" id="seed">Cargar datos iniciales de la liga</button></p>':''}<div class="ft"><button id="orgb" class="${edit?'on':''}" aria-pressed="${edit}">${!user?'Acceso organizador':edit?'Organizador: activado':'Modo organizador'}</button>${user?'<button id="logout">Cerrar sesión</button>':''}<button id="favb">${teams[fav]?'Cambiar mi equipo':'Elegir mi equipo'}</button></div>`;
+const jCard=(j,cs)=>{const d=j.date?D(j.date):null;return `<a class="jc" href="#jornada-${esc(j.id)}"><span class="dt">${d?`<b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(lang==='va'?'ca-ES':'es-ES',{month:'short'}).replace('.','').toUpperCase())}</span>`:'<b>?</b><span>FECHA</span>'}</span><span class="ji"><b>${esc(jName(j))}${j.venue?' en '+esc(j.venue):''}</b><span>${esc(j.addr||j.venue||'Sede por confirmar')}</span><span>${esc(catsTxt(cs||j.cats))}</span></span><span class="chev" aria-hidden="true">›</span></a>`};
+const footer=()=>vSponsors()+`<p style="margin-top:20px"><a class="lnk" href="#equipos">Ver todos los equipos de la liga →</a></p><p class="foot">${curCats().some(c=>c.demo)?'Prototipo LFI · Datos de ejemplo, no oficiales.':'Liga de Fútbol Inclusivo'}</p>${user&&!Object.keys(cats).length?'<p><button class="ob s" id="seed">Cargar datos iniciales de la liga</button></p>':''}<div class="ft"><button id="orgb" class="${edit?'on':''}" aria-pressed="${edit}">${!user?'Acceso organizador':edit?'Organizador: activado':'Modo organizador'}</button>${user?'<button id="logout">Cerrar sesión</button>':''}<button id="favb">${teams[fav]?'Cambiar mi equipo':'Elegir mi equipo'}</button></div>`;
 
 function vInicio(){
  const js=compJornadas(),nx=js.find(j=>(j.date||'9999')>=today)||js[js.length-1];const f=favParts();
  let h=`<div class="ey">Liga de Fútbol Inclusivo</div><h1 class="tt">¡Nos vemos en el campo!</h1><p class="sub">Consulta tus partidos y sigue a tu equipo.</p>`;
  h+=nx?`<section class="hero"><div class="ey">◷ ${nx.date&&nx.date<today?'Última jornada':'Próxima jornada'}</div><h2>${esc(jName(nx))}${nx.venue?' en '+esc(nx.venue):''}</h2><p>${esc(longD(nx.date))}${nx.time?' · Desde las '+esc(nx.time):''}</p><p>${esc(catsTxt(nx.cats))}</p><a class="cta" href="#jornada-${esc(nx.id)}">Ver jornada →</a></section>`
   :`<section class="hero"><div class="ey">Próxima jornada</div><h2>Aún no hay jornadas</h2><p>${edit?'Créalas desde Calendario.':'El calendario se publicará pronto.'}</p></section>`;
+ h+=vNotices();
  const live=curCats().flatMap(c=>(c.jornadas||[]).flatMap(j=>(j.groups||[]).flatMap(g=>(g.matches||[]).filter(isLive).map(m=>({c,j,g,m})))));
  if(live.length)h+=`<h2 class="sec"><i class="dot"></i> En juego ahora</h2><div class="card" style="padding:4px 14px">${live.map(({c,j,g,m})=>`<a href="#jornada-${esc(j.id)}" style="text-decoration:none;display:block" data-comp="${esc(c.season+'|'+c.comp+'|'+c.id)}">${(()=>{const e0=edit;edit=false;const r=matchHTML(c,j,g,m);edit=e0;return r})()}<p class="mm" style="margin:-6px 0 8px">${esc(divShort(c.name))} Div. · ${esc(g.name)}</p></a>`).join('')}</div>`;
  h+=`<h2 class="sec">Mi equipo</h2>`;
@@ -267,12 +275,12 @@ function vInicio(){
  else h+=`<div class="card"><p class="sub" style="margin:0 0 12px">Elige tu equipo para ver aquí sus partidos.</p><a class="lnk" href="#equipos">Elegir equipo →</a></div>`;
  return h;
 }
-const fmtShort=d=>d?D(d).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}):'';
+const fmtShort=d=>d?D(d).toLocaleDateString(lang==='va'?'ca-ES':'es-ES',{weekday:'short',day:'numeric',month:'short'}):'';
 function vCal(){
  const js=compJornadas();let h=`<div class="ey">Temporada ${esc(season)}</div><h1 class="tt">Calendario</h1><p class="sub">Encuentra todas las jornadas por fecha y sede.</p>`;
  if(edit)h+=`<div class="org"><button class="ob s" id="newJ">+ Nueva jornada</button></div>`;
  if(!js.length)return h+'<p class="empty">Aún no hay jornadas en esta competición.</p>';
- let last='';js.forEach(j=>{const mo=j.date?D(j.date).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase()).replace(' de ',' '):'Sin fecha';if(mo!==last){h+=`<h2 class="mon">${esc(mo)}</h2>`;last=mo}h+=jCard(j)});
+ let last='';js.forEach(j=>{const mo=j.date?D(j.date).toLocaleDateString(lang==='va'?'ca-ES':'es-ES',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase()).replace(' de ',' '):'Sin fecha';if(mo!==last){h+=`<h2 class="mon">${esc(mo)}</h2>`;last=mo}h+=jCard(j)});
  return h;
 }
 function vCats(){
@@ -351,12 +359,13 @@ function render(){
  $('#demo').innerHTML=curCats().some(c=>c.demo)?'<div class="demo">Datos de ejemplo, no oficiales</div>':'';
  const r=route();$$('.bn a').forEach(a=>{const on=a.dataset.r===r.r;a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  $('#app').innerHTML=(r.j?vJornada(r.j):r.club?vClub(r.club,false):r.teams?vTeams():({inicio:vInicio,calendario:vCal,categorias:vCats,equipo:vEquipo}[r.r])())+footer();
- bind(r);
+ bind(r);trDom($('#app'));trDom($('.bn'));trDom($('.hd'));trDom($('#demo'));
 }
 
 function bind(r){
  $('#orgb').onclick=()=>{if(!user)return loginDlg();edit=!edit;render();toast(edit?'Modo organizador activado':'Modo organizador desactivado')};
  $('#seed')&&($('#seed').onclick=seedData);
+ $('#spMan')&&($('#spMan').onclick=spDlg);$('#ntNew')&&($('#ntNew').onclick=ntDlg);$$('[data-ntd]').forEach(b=>b.onclick=()=>confirmDel('Se borrará el aviso.',()=>saveMeta({notices:(meta.notices||[]).filter(n=>n.id!==b.dataset.ntd)})));
  $('#logout')&&($('#logout').onclick=()=>firebase.auth().signOut().then(()=>toast('Sesión cerrada')));
  $('#favb').onclick=()=>{location.hash='equipos'};
  $$('[data-pick]').forEach(b=>b.onclick=()=>{fav=fav===b.dataset.pick&&location.hash.startsWith('#club-')?'':b.dataset.pick;ls.set('lfi-fav2',fav);if(location.hash==='#equipos')location.hash='equipo';else render();toast(fav?'Ahora sigues a '+teams[fav].name:'Has dejado de seguir al equipo')});
@@ -390,7 +399,7 @@ function bind(r){
 function openDlg(html,onSubmit,after){
  const d=$('#dlg'),f=$('#df');f.innerHTML=html;
  const tok=f.dataset.tok=Math.random();f.onsubmit=ev=>{ev.preventDefault();const a=ev.submitter?.value;if(a==='x'){d.close();return}if(onSubmit(new FormData(f),a)!==false&&f.dataset.tok==tok)d.close()};
- after?.(f);d.showModal();
+ after?.(f);trDom(f);d.showModal();
 }
 const btns=(ok='Guardar',del)=>`<button class="pb" value="ok">${ok}</button><div class="row">${del?'<button class="gb db" value="del" formnovalidate>Borrar</button>':''}<span class="sp"></span><button class="gb" value="x" formnovalidate>Cancelar</button></div>`;
 const confirmDel=(txt,cb,ok='Sí, borrar')=>openDlg(`<h3>¿Seguro?</h3><p>${esc(txt)}</p>${btns(ok)}`,()=>cb());
@@ -494,23 +503,102 @@ function matchDlg(c,j,gid,mid){
  });
 }
 
+// --- idioma (castellano / valenciano)
+const VA={'Fútbol para todos':'Futbol per a tots','Inicio':'Inici','Calendario':'Calendari','Categorías':'Categories','Mi equipo':'El meu equip','Cargando la liga…':'Carregant la lliga…',
+'¡Nos vemos en el campo!':'Ens veiem al camp!','Consulta tus partidos y sigue a tu equipo.':'Consulta els teus partits i segueix el teu equip.','Liga de Fútbol Inclusivo':'Lliga de Futbol Inclusiu',
+'Próxima jornada':'Pròxima jornada','Última jornada':'Última jornada','Ver jornada →':'Veure jornada →','Aún no hay jornadas en esta competición.':'Encara no hi ha jornades en esta competició.','Aún no hay jornadas':'Encara no hi ha jornades','El calendario se publicará pronto.':'El calendari es publicarà prompte.',
+'En juego ahora':'En joc ara','● En juego':'● En joc','En juego':'En joc','◷ Pendiente':'◷ Pendent','Pendiente':'Pendent','Finalizado':'Finalitzat','◷ Próxima jornada':'◷ Pròxima jornada','Disputada':'Disputada',
+'Elige tu equipo para ver aquí sus partidos.':'Tria el teu equip per a veure ací els seus partits.','Elegir equipo →':'Triar equip →','Ver mi equipo →':'Veure el meu equip →','Próximo partido':'Pròxim partit','Sin partidos pendientes':'Sense partits pendents',
+'Encuentra todas las jornadas por fecha y sede.':'Troba totes les jornades per data i seu.','Fecha por confirmar':'Data per confirmar','Sin fecha':'Sense data','Sin jornadas todavía.':'Encara sense jornades.',
+'Elige la división que quieres consultar.':'Tria la divisió que vols consultar.','Clasificación general':'Classificació general','Clasificación de la jornada':'Classificació de la jornada','Jornadas':'Jornades','Equipos':'Equips','Competición':'Competició',
+'No hay categorías en esta competición.':'No hi ha categories en esta competició.','Los partidos de esta división aún no están publicados.':'Els partits d\'esta divisió encara no estan publicats.','Sin equipos todavía.':'Encara sense equips.','Sin partidos.':'Sense partits.',
+'← Volver al calendario':'← Tornar al calendari','Desde las':'Des de les','Sede por confirmar':'Seu per confirmar','Instalaciones:':'Instal·lacions:','Instalación por confirmar':'Instal·lació per confirmar','Grupos y partidos':'Grups i partits','Categoría':'Categoria','Partidos':'Partits','Grupo único':'Grup únic','Grupo':'Grup','Campo':'Camp',
+'Esta jornada no existe en la competición elegida.':'Esta jornada no existix en la competició triada.','divisiones':'divisions','división':'divisió','División':'Divisió','Div.':'Div.',
+'Pos':'Pos','Pts':'Pts','Equipo':'Equip','Posición':'Posició','Puntos':'Punts','Estadísticas':'Estadístiques','Goles a favor':'Gols a favor','Goles en contra':'Gols en contra','Victorias':'Victòries','Empates':'Empats','Derrotas':'Derrotes','Temporada':'Temporada','Resultados':'Resultats','Próximos partidos':'Pròxims partits','No hay partidos pendientes.':'No hi ha partits pendents.',
+'Tu equipo favorito':'El teu equip favorit','Todos los partidos de tu equipo en un lugar.':'Tots els partits del teu equip en un lloc.','Elige tu equipo para seguir sus partidos y estadísticas.':'Tria el teu equip per a seguir els seus partits i estadístiques.','Elige tu equipo':'Tria el teu equip','Equipos de la liga':'Equips de la lliga','Buscar equipo…':'Buscar equip…','Aún no hay equipos.':'Encara no hi ha equips.',
+'Cambiar equipo':'Canviar equip','☆ Seguir como mi equipo':'☆ Seguir com el meu equip','✓ Mi equipo':'✓ El meu equip','Sin competiciones':'Sense competicions','← Equipos':'← Equips','Este equipo no existe.':'Este equip no existix.',
+'Base de equipos':'Base d\'equips','Cada equipo existe una sola vez y puede jugar en todas las competiciones y temporadas.':'Cada equip existix una sola vegada i pot jugar en totes les competicions i temporades.',
+'Ver todos los equipos de la liga →':'Veure tots els equips de la lliga →','Modo organizador':'Mode organitzador','Cerrar sesión':'Tancar sessió','Elegir mi equipo':'Triar el meu equip','Sin temporada':'Sense temporada',
+'Ahora sigues a ':'Ara segueixes a ','Has dejado de seguir al equipo':'Has deixat de seguir l\'equip','Ubicación':'Ubicació','Abrir mapa de la localidad ↗':'Obrir mapa de la localitat ↗','Datos de ejemplo, no oficiales':'Dades d\'exemple, no oficials',
+'Patrocinadores':'Patrocinadors','Avisos':'Avisos','Avisos del organizador':'Avisos de l\'organitzador','Notificaciones':'Notificacions','Recibir notificaciones':'Rebre notificacions','Solo partidos de mi equipo':'Només partits del meu equip','Todos los partidos':'Tots els partits',
+'Inicio, goles y final de los partidos':'Inici, gols i final dels partits','Guardar':'Guardar','Cancelar':'Cancel·lar','Notificaciones activadas':'Notificacions activades','Notificaciones desactivadas':'Notificacions desactivades',
+'Tu navegador no permite notificaciones.':'El teu navegador no permet notificacions.','Has bloqueado las notificaciones. Actívalas en los ajustes del navegador.':'Has bloquejat les notificacions. Activa-les en els ajustos del navegador.',
+'Llegan mientras la app está abierta o en segundo plano. En iPhone, primero añade la app a la pantalla de inicio (Compartir › Añadir a pantalla de inicio).':'Arriben mentre l\'app està oberta o en segon pla. En iPhone, primer afig l\'app a la pantalla d\'inici (Compartir › Afegir a pantalla d\'inici).',
+'Si no has elegido equipo, recibirás los de todos los partidos.':'Si no has triat equip, rebràs els de tots els partits.','Aviso de la LFI':'Avís de la LFI','¡Empieza el partido!':'Comença el partit!','¡Gol!':'Gol!','Final del partido':'Final del partit','Cambiar mi equipo':'Canviar el meu equip','Acceso organizador':'Accés organitzador'};
+const VA_K=Object.keys(VA).sort((a,b)=>b.length-a.length);
+const tx=t=>{if(lang!=='va'||!t)return t;const k=t.trim();if(VA[k])return t.replace(k,VA[k]);let o=t;for(const a of VA_K){if(a.length<4)continue;if(o.includes(a))o=o.split(a).join(VA[a])}return o};
+function trDom(root){if(lang!=='va'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('[data-nt],script,style,textarea')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while(n=w.nextNode()){const v=tx(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
+ root.querySelectorAll('[placeholder],[aria-label]').forEach(e=>{['placeholder','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v)e.setAttribute(a,tx(v))})})}
+const setLang=l=>{lang=l;ls.set('lfi-lang',l);document.documentElement.lang=l==='va'?'ca':'es';$('#lang').textContent=l==='va'?'CAS':'VAL';$('#lang').setAttribute('aria-label',l==='va'?'Canviar a castellà':'Cambiar a valenciano')};
+
+// --- patrocinadores
+const DEF_SP=[{id:'union',name:'Proyecto Unión Deporte e Inclusión',logo:'sponsors/union.png'},{id:'nadal',name:'Trofeos Nadal',logo:'sponsors/nadal.png'}];
+const sponsors=()=>Array.isArray(meta.sponsors)?meta.sponsors:DEF_SP;
+async function saveMeta(patch){meta={...meta,...patch};render();if(db){try{await db.doc('meta/site').set(patch,{merge:true})}catch(e){toast(/permission/i.test(e.message)?'Falta permiso en Firebase: añade la colección «meta» a las reglas':'No se pudo guardar: '+e.message)}}else ls.set('lfi-meta',JSON.stringify(meta))}
+const vSponsors=()=>{const l=sponsors();if(!l.length&&!edit)return '';return `<h2 class="sec">Patrocinadores</h2>${l.length?`<div class="spn">${l.map(x=>`<${x.url?`a href="${esc(x.url)}" target="_blank" rel="noopener"`:'div'} class="spt" title="${esc(x.name)}"><img src="${esc(x.logo)}" alt="${esc(x.name)}" loading="lazy"></${x.url?'a':'div'}>`).join('')}</div>`:''}${edit?'<div class="org" style="margin-top:12px"><button class="ob" id="spMan">Gestionar patrocinadores</button></div>':''}`};
+function imgToPng(file,clearWhite){return new Promise((ok,ko)=>{const r=new FileReader();r.onerror=ko;r.onload=()=>{const im=new Image();im.onerror=()=>ko(new Error('Imagen no válida'));im.onload=()=>{const k=Math.min(1,480/im.width,200/im.height),w=Math.round(im.width*k),h=Math.round(im.height*k),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0,w,h);
+ if(clearWhite){const d=x.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const m=Math.min(p[i],p[i+1],p[i+2]);if(m>235)p[i+3]=0;else if(m>200)p[i+3]=Math.round(p[i+3]*(235-m)/35)}x.putImageData(d,0,0)}ok(cv.toDataURL('image/png'))};im.src=r.result};r.readAsDataURL(file)})}
+function spDlg(){const l=sponsors();
+ openDlg(`<h3>Patrocinadores</h3>${l.map((x,i)=>`<div class="spr"><img src="${esc(x.logo)}" alt=""><b class="sp">${esc(x.name)}</b><button type="button" class="gb" data-spu="${i}" ${i?'':'disabled'} aria-label="Subir">↑</button><button type="button" class="gb db" data-spd="${i}">Quitar</button></div>`).join('')||'<p class="sub">Sin patrocinadores.</p>'}
+ <fieldset><legend>Añadir patrocinador</legend><label>Nombre<input name="name" placeholder="Ej.: Trofeos Nadal"></label><label>Web (opcional)<input name="url" type="url" placeholder="https://"></label><label>Logotipo (PNG o JPG)<input name="logo" type="file" accept="image/*"></label><label class="ck"><input type="checkbox" name="cw" checked> Quitar el fondo blanco (fondo transparente)</label></fieldset>${btns('Guardar')}`,
+ (fd)=>{const f=fd.get('logo'),name=fd.get('name').trim();if(!f||!f.size){if(name)toast('Falta el logotipo');return}
+  imgToPng(f,!!fd.get('cw')).then(logo=>saveMeta({sponsors:[...sponsors(),{id:uid(),name:name||f.name.replace(/\.\w+$/,''),url:fd.get('url').trim(),logo}]})).then(()=>toast('Patrocinador añadido')).catch(e=>toast(e.message))},
+ f=>{f.querySelectorAll('[data-spd]').forEach(b=>b.onclick=()=>{const l2=sponsors().filter((_,i)=>i!==+b.dataset.spd);saveMeta({sponsors:l2});$('#dlg').close()});
+  f.querySelectorAll('[data-spu]').forEach(b=>b.onclick=()=>{const i=+b.dataset.spu,l2=[...sponsors()];[l2[i-1],l2[i]]=[l2[i],l2[i-1]];saveMeta({sponsors:l2});$('#dlg').close()})})}
+
+// --- avisos del organizador
+const notices=()=>(meta.notices||[]).slice().sort((a,b)=>b.at-a.at);
+const fmtAt=t=>new Date(t).toLocaleString(lang==='va'?'ca-ES':'es-ES',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const vNotices=()=>{const l=notices().filter(n=>Date.now()-n.at<30*864e5).slice(0,3);if(!l.length&&!edit)return '';
+ return `<h2 class="sec">Avisos</h2><div class="card" style="padding:2px 16px">${l.map(n=>`<div class="ntc"><span aria-hidden="true">📣</span><div class="sp"><p data-nt>${esc(n.text)}</p><small>${esc(fmtAt(n.at))}</small></div>${edit?`<button class="gb db" data-ntd="${esc(n.id)}" aria-label="Borrar aviso">✕</button>`:''}</div>`).join('')||'<p class="empty">Sin avisos.</p>'}</div>${edit?'<div class="org" style="margin-top:12px"><button class="ob s" id="ntNew">+ Publicar aviso</button></div>':''}`};
+function ntDlg(){openDlg(`<h3>Nuevo aviso</h3><p class="sub" style="margin:-8px 0 0">Lo verán todos en Inicio, y quien tenga las notificaciones activadas recibirá un aviso.</p><label>Mensaje<textarea name="t" rows="4" required maxlength="400" placeholder="Ej.: El partido de las 12:00 se retrasa 15 minutos."></textarea></label>${btns('Publicar')}`,
+ fd=>{const t=fd.get('t').trim();if(!t)return false;saveMeta({notices:[{id:uid(),text:t,at:Date.now()},...(meta.notices||[])].slice(0,30)});toast('Aviso publicado')})}
+
+// --- notificaciones
+const np=()=>{try{return{on:false,scope:'fav',notices:true,...JSON.parse(ls.get('lfi-notif','{}'))}}catch(e){return{on:false,scope:'fav',notices:true}}};
+let swReg=null;if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
+function notify(title,body,url,tag){const p=np();if(document.visibilityState==='visible')toast(tx(title)+(body?' · '+body:''));
+ if(!p.on||!('Notification' in window)||Notification.permission!=='granted')return;
+ const o={body,icon:'icon-192.png',badge:'icon-192.png',tag,renotify:true,data:{url}};
+ (swReg?swReg.showNotification(tx(title),o):Promise.reject()).catch(()=>{try{new Notification(tx(title),o)}catch(e){}})}
+function bellDlg(){const p=np(),sup='Notification' in window;
+ openDlg(`<h3>Notificaciones</h3>${sup?'':'<p class="sub">Tu navegador no permite notificaciones.</p>'}<label class="ck"><input type="checkbox" name="on" ${p.on?'checked':''}> Recibir notificaciones</label>
+ <fieldset><legend>Inicio, goles y final de los partidos</legend><label class="ck"><input type="radio" name="scope" value="fav" ${p.scope!=='all'?'checked':''}> Solo partidos de mi equipo</label><label class="ck"><input type="radio" name="scope" value="all" ${p.scope==='all'?'checked':''}> Todos los partidos</label></fieldset>
+ <label class="ck"><input type="checkbox" name="nt" ${p.notices?'checked':''}> Avisos del organizador</label><p class="sub">Llegan mientras la app está abierta o en segundo plano. En iPhone, primero añade la app a la pantalla de inicio (Compartir › Añadir a pantalla de inicio).</p><p class="sub">Si no has elegido equipo, recibirás los de todos los partidos.</p>${btns('Guardar')}`,
+ fd=>{const n={on:!!fd.get('on'),scope:fd.get('scope')||'fav',notices:!!fd.get('nt')};ls.set('lfi-notif',JSON.stringify(n));
+  if(n.on&&sup){if(Notification.permission==='denied'){toast('Has bloqueado las notificaciones. Actívalas en los ajustes del navegador.');return}
+   Notification.requestPermission().then(r=>{toast(r==='granted'?'Notificaciones activadas':'Has bloqueado las notificaciones. Actívalas en los ajustes del navegador.');updBell()})}else{toast('Notificaciones desactivadas');updBell()}})}
+const updBell=()=>{const p=np(),on=p.on&&'Notification' in window&&Notification.permission==='granted';$('#bell').textContent=on?'🔔':'🔕'};
+let prevM=null,prevN=null;
+function diffMatches(){const cur={};Object.values(cats).forEach(c=>(c.jornadas||[]).forEach(j=>(j.groups||[]).forEach(g=>(g.matches||[]).forEach(m=>{cur[c.id+'|'+j.id+'|'+m.id]={c,j,m,st:mStatus(m),hs:+m.hs||0,as:+m.as||0}}))));
+ const old=prevM;prevM=cur;if(!old||edit)return;const p=np(),f=teams[fav]?fav:'';
+ Object.entries(cur).forEach(([k,x])=>{const o=old[k];if(!o)return;const m=x.m;if(p.scope!=='all'&&f&&m.home!==f&&m.away!==f)return;
+  const h=team(x.c,m.home).name,a=team(x.c,m.away).name,sc=`${h} ${x.hs} - ${x.as} ${a}`,url='#jornada-'+x.j.id,tag='m-'+k;
+  if(o.st!=='live'&&x.st==='live')notify('¡Empieza el partido!',sc,url,tag);
+  else if(x.st==='live'&&(x.hs>o.hs||x.as>o.as))notify('¡Gol!','⚽ '+sc,url,tag);
+  else if(o.st!=='played'&&x.st==='played')notify('Final del partido',sc,url,tag)})}
+function diffNotices(){const ids=new Set((meta.notices||[]).map(n=>n.id)),old=prevN;prevN=ids;if(!old||edit||!np().notices)return;
+ notices().filter(n=>!old.has(n.id)&&Date.now()-n.at<36e5).forEach(n=>notify('Aviso de la LFI',n.text,'#inicio','n-'+n.id))}
+
 // --- theme & selectors
-const setTheme=t=>{if(t)document.documentElement.dataset.theme=t;const dark=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;$('#theme').textContent=dark?'☀ Claro':'☾ Oscuro'};
+const setTheme=t=>{if(t)document.documentElement.dataset.theme=t;const dark=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;$('#theme').textContent=dark?'☀':'☾';$('#theme').dataset.dark=dark?1:''};
 setTheme(ls.get('lfi-theme',''));
-$('#theme').onclick=()=>{const dark=$('#theme').textContent.includes('Claro');const t=dark?'light':'dark';ls.set('lfi-theme',t);setTheme(t)};
+$('#theme').onclick=()=>{const dark=!!$('#theme').dataset.dark;const t=dark?'light':'dark';ls.set('lfi-theme',t);setTheme(t)};
+$('#lang').onclick=()=>{setLang(lang==='va'?'es':'va');location.reload()};setLang(lang);$('#bell').onclick=bellDlg;updBell();
 $('#selS').onchange=e=>{season=e.target.value;ls.set('lfi-s',season);comp='';render()};
 $('#selC').onchange=e=>{comp=e.target.value;ls.set('lfi-c',comp);render()};
 addEventListener('hashchange',()=>{jCat='';locSel=0;render();scrollTo(0,0)});
 
 // --- load
-function loadLocal(){try{cats=JSON.parse(ls.get('lfi-cats3','{}'));teams=JSON.parse(ls.get('lfi-teams','{}'))}catch(e){cats={}}render()}
+function loadLocal(){try{cats=JSON.parse(ls.get('lfi-cats3','{}'));teams=JSON.parse(ls.get('lfi-teams','{}'));meta=JSON.parse(ls.get('lfi-meta','{}'))}catch(e){cats={}}render()}
 const snapTo=(col,set)=>db.collection(col).onSnapshot(s=>{if(s.metadata.fromCache&&!s.docs.length)return;const n={};s.docs.forEach(d=>n[d.id]={...d.data(),id:d.id});set(n);if(!$('#dlg').open)render()},e=>{toast('Error de conexión: '+e.message)});
 if(window.firebase&&window.LFI_FIREBASE&&LFI_FIREBASE.apiKey&&!/PEGA/.test(LFI_FIREBASE.apiKey)){
  firebase.initializeApp(LFI_FIREBASE);db=firebase.firestore();
  try{db.settings({ignoreUndefinedProperties:true})}catch(e){}
  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
  firebase.auth().onAuthStateChanged(u=>{user=u;if(!u)edit=false;render()});
- snapTo('teams',n=>teams=n);snapTo('cats',n=>cats=n);
+ snapTo('teams',n=>teams=n);snapTo('cats',n=>{cats=n;diffMatches()});
+ db.doc('meta/site').onSnapshot(d=>{meta=d.exists?d.data():{};diffNotices();if(!$('#dlg').open)render()},()=>{});
  render();
 }else{loadLocal();toast('Modo demo: falta config.js')}
 }
