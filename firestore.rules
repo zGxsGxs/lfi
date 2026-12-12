@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cualquiera puede ver la liga; solo los organizadores pueden escribir.
+    function esOrganizador() {
+      return request.auth != null
+        && request.auth.token.email in ['ORGANIZADOR@EMAIL.COM'];
+    }
+    match /cats/{id}  { allow read: if true; allow write: if esOrganizador(); }
+    match /teams/{id} { allow read: if true; allow write: if esOrganizador(); }
+  }
+}

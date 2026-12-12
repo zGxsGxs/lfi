@@ -1,0 +1,674 @@
+{
+ "teams": {
+  "ud-oliva": {
+   "name": "UD Oliva",
+   "club": "UD Oliva",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/oliva.png"
+  },
+  "esglai-xativa": {
+   "name": "L'Esglai de Xàtiva",
+   "club": "L'Esglai de Xàtiva",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/esglai.png"
+  },
+  "fb-denia-a": {
+   "name": "FB Dénia - F. Baleària A",
+   "club": "FB Dénia - F. Baleària",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/denia.png"
+  },
+  "fb-denia-b": {
+   "name": "FB Dénia - F. Baleària B",
+   "club": "FB Dénia - F. Baleària",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/denia.png"
+  },
+  "fb-denia-c": {
+   "name": "FB Dénia - F. Baleària C",
+   "club": "FB Dénia - F. Baleària",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/denia.png"
+  },
+  "valencia-cf-a": {
+   "name": "Valencia CF A",
+   "club": "Valencia CF",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/valencia.png"
+  },
+  "valencia-cf-b": {
+   "name": "Valencia CF B",
+   "club": "Valencia CF",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/valencia.png"
+  },
+  "valencia-cf-c": {
+   "name": "Valencia CF C",
+   "club": "Valencia CF",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/valencia.png"
+  },
+  "valencia-cf-d": {
+   "name": "Valencia CF D",
+   "club": "Valencia CF",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/valencia.png"
+  },
+  "villarreal-cf-a": {
+   "name": "Villarreal CF A",
+   "club": "Villarreal CF",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/villarreal.png"
+  },
+  "villarreal-cf-b": {
+   "name": "Villarreal CF B",
+   "club": "Villarreal CF",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/villarreal.png"
+  },
+  "villarreal-cf-c": {
+   "name": "Villarreal CF C",
+   "club": "Villarreal CF",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/villarreal.png"
+  },
+  "espurna-a": {
+   "name": "Fundación Espurna A",
+   "club": "Fundación Espurna",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/espurna.png"
+  },
+  "espurna-b": {
+   "name": "Fundación Espurna B",
+   "club": "Fundación Espurna",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/espurna.png"
+  },
+  "ue-alcudia-a": {
+   "name": "UE L'Alcúdia A",
+   "club": "UE L'Alcúdia",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/alcudia.png"
+  },
+  "ue-alcudia-b": {
+   "name": "UE L'Alcúdia B",
+   "club": "UE L'Alcúdia",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/alcudia.png"
+  },
+  "mislata-cf": {
+   "name": "Mislata CF",
+   "club": "Mislata CF",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/mislata.png"
+  },
+  "auna-a": {
+   "name": "Auna Inclusió A",
+   "club": "Auna Inclusió",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/auna.png"
+  },
+  "auna-b": {
+   "name": "Auna Inclusió B",
+   "club": "Auna Inclusió",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/auna.png"
+  },
+  "cd-acero": {
+   "name": "CD Acero",
+   "club": "CD Acero",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/acero.png"
+  },
+  "cd-onda-a": {
+   "name": "CD Onda A",
+   "club": "CD Onda",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/onda.png"
+  },
+  "cd-onda-b": {
+   "name": "CD Onda B",
+   "club": "CD Onda",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/onda.png"
+  },
+  "aderes-burjassot": {
+   "name": "Aderes Burjassot",
+   "club": "Aderes Burjassot",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/aderes.png"
+  },
+  "ribarroja-cf": {
+   "name": "Ribarroja CF",
+   "club": "Ribarroja CF",
+   "short": "",
+   "color": "#0d6b3f",
+   "crest": "crests/ribarroja.png"
+  }
+ },
+ "cats": {
+  "ie2627-1": {
+   "season": "2026-27",
+   "comp": "Inserta Empleo",
+   "name": "1ª División",
+   "order": 1,
+   "teams": [
+    "fb-denia-a",
+    "espurna-a",
+    "valencia-cf-a",
+    "villarreal-cf-a"
+   ],
+   "jornadas": [
+    {
+     "id": "dn1213",
+     "n": 1,
+     "title": "Jornada de Niveles",
+     "venue": "Dénia",
+     "date": "2026-12-13",
+     "time": "10:00",
+     "addr": "",
+     "groups": [
+      {
+       "id": "dn1g0",
+       "name": "Grupo A",
+       "place": "El Rodat",
+       "teams": [
+        "fb-denia-a",
+        "espurna-a",
+        "valencia-cf-a",
+        "villarreal-cf-a"
+       ],
+       "matches": [
+        {
+         "id": "dn100",
+         "home": "fb-denia-a",
+         "away": "espurna-a",
+         "time": "10:00",
+         "end": "10:20",
+         "field": "Campo 2"
+        },
+        {
+         "id": "dn101",
+         "home": "valencia-cf-a",
+         "away": "villarreal-cf-a",
+         "time": "11:00",
+         "end": "11:20",
+         "field": "Campo 2"
+        },
+        {
+         "id": "dn102",
+         "home": "espurna-a",
+         "away": "villarreal-cf-a",
+         "time": "12:00",
+         "end": "12:20",
+         "field": "Campo 2"
+        },
+        {
+         "id": "dn103",
+         "home": "fb-denia-a",
+         "away": "valencia-cf-a",
+         "time": "12:30",
+         "end": "12:50",
+         "field": "Campo 2"
+        }
+       ],
+       "noTable": false
+      }
+     ]
+    }
+   ]
+  },
+  "ie2627-2": {
+   "season": "2026-27",
+   "comp": "Inserta Empleo",
+   "name": "2ª División",
+   "order": 2,
+   "teams": [
+    "ud-oliva",
+    "esglai-xativa",
+    "fb-denia-b",
+    "ue-alcudia-a",
+    "valencia-cf-b",
+    "cd-onda-a",
+    "aderes-burjassot",
+    "ribarroja-cf",
+    "auna-a"
+   ],
+   "jornadas": [
+    {
+     "id": "dn1213",
+     "n": 1,
+     "title": "Jornada de Niveles",
+     "venue": "Dénia",
+     "date": "2026-12-13",
+     "time": "10:00",
+     "addr": "",
+     "groups": [
+      {
+       "id": "dn2g0",
+       "name": "Grupo A",
+       "place": "El Rodat",
+       "teams": [
+        "ud-oliva",
+        "esglai-xativa",
+        "fb-denia-b"
+       ],
+       "matches": [
+        {
+         "id": "dn200",
+         "home": "ud-oliva",
+         "away": "esglai-xativa",
+         "time": "10:00",
+         "end": "10:20",
+         "field": "Campo 1"
+        },
+        {
+         "id": "dn201",
+         "home": "fb-denia-b",
+         "away": "ud-oliva",
+         "time": "10:30",
+         "end": "10:50",
+         "field": "Campo 1"
+        },
+        {
+         "id": "dn202",
+         "home": "fb-denia-b",
+         "away": "esglai-xativa",
+         "time": "11:30",
+         "end": "11:50",
+         "field": "Campo 1"
+        }
+       ],
+       "noTable": false
+      },
+      {
+       "id": "dn2g1",
+       "name": "Grupo B",
+       "place": "Diego Mena Cuesta",
+       "teams": [
+        "ue-alcudia-a",
+        "valencia-cf-b",
+        "cd-onda-a"
+       ],
+       "matches": [
+        {
+         "id": "dn210",
+         "home": "ue-alcudia-a",
+         "away": "valencia-cf-b",
+         "time": "10:00",
+         "end": "10:20",
+         "field": "Campo 1"
+        },
+        {
+         "id": "dn211",
+         "home": "cd-onda-a",
+         "away": "valencia-cf-b",
+         "time": "11:30",
+         "end": "11:50",
+         "field": "Campo 1"
+        },
+        {
+         "id": "dn212",
+         "home": "ue-alcudia-a",
+         "away": "cd-onda-a",
+         "time": "12:00",
+         "end": "12:20",
+         "field": "Campo 1"
+        }
+       ],
+       "noTable": false
+      },
+      {
+       "id": "dn2g2",
+       "name": "Grupo C",
+       "place": "Diego Mena Cuesta",
+       "teams": [
+        "aderes-burjassot",
+        "ribarroja-cf",
+        "auna-a"
+       ],
+       "matches": [
+        {
+         "id": "dn220",
+         "home": "aderes-burjassot",
+         "away": "ribarroja-cf",
+         "time": "10:30",
+         "end": "10:50",
+         "field": "Campo 2"
+        },
+        {
+         "id": "dn221",
+         "home": "auna-a",
+         "away": "ribarroja-cf",
+         "time": "11:30",
+         "end": "11:50",
+         "field": "Campo 2"
+        },
+        {
+         "id": "dn222",
+         "home": "auna-a",
+         "away": "aderes-burjassot",
+         "time": "12:00",
+         "end": "12:20",
+         "field": "Campo 2"
+        }
+       ],
+       "noTable": false
+      }
+     ]
+    }
+   ]
+  },
+  "ie2627-3": {
+   "season": "2026-27",
+   "comp": "Inserta Empleo",
+   "name": "3ª División",
+   "order": 3,
+   "teams": [
+    "valencia-cf-c",
+    "espurna-b",
+    "villarreal-cf-b",
+    "mislata-cf",
+    "auna-b",
+    "cd-acero"
+   ],
+   "jornadas": [
+    {
+     "id": "dn1213",
+     "n": 1,
+     "title": "Jornada de Niveles",
+     "venue": "Dénia",
+     "date": "2026-12-13",
+     "time": "10:00",
+     "addr": "",
+     "groups": [
+      {
+       "id": "dn3g0",
+       "name": "Grupo A",
+       "place": "El Rodat",
+       "teams": [
+        "valencia-cf-c",
+        "espurna-b",
+        "villarreal-cf-b"
+       ],
+       "matches": [
+        {
+         "id": "dn300",
+         "home": "valencia-cf-c",
+         "away": "espurna-b",
+         "time": "10:30",
+         "end": "10:50",
+         "field": "Campo 2"
+        },
+        {
+         "id": "dn301",
+         "home": "villarreal-cf-b",
+         "away": "espurna-b",
+         "time": "11:30",
+         "end": "11:50",
+         "field": "Campo 2"
+        },
+        {
+         "id": "dn302",
+         "home": "villarreal-cf-b",
+         "away": "valencia-cf-c",
+         "time": "12:30",
+         "end": "12:50",
+         "field": "Campo 1"
+        }
+       ],
+       "noTable": false
+      },
+      {
+       "id": "dn3g1",
+       "name": "Grupo B",
+       "place": "Diego Mena Cuesta",
+       "teams": [
+        "mislata-cf",
+        "auna-b",
+        "cd-acero"
+       ],
+       "matches": [
+        {
+         "id": "dn310",
+         "home": "mislata-cf",
+         "away": "auna-b",
+         "time": "10:30",
+         "end": "10:50",
+         "field": "Campo 1"
+        },
+        {
+         "id": "dn311",
+         "home": "auna-b",
+         "away": "cd-acero",
+         "time": "11:00",
+         "end": "11:20",
+         "field": "Campo 1"
+        },
+        {
+         "id": "dn312",
+         "home": "mislata-cf",
+         "away": "cd-acero",
+         "time": "12:30",
+         "end": "12:50",
+         "field": "Campo 1"
+        }
+       ],
+       "noTable": false
+      }
+     ]
+    }
+   ]
+  },
+  "ie2627-4": {
+   "season": "2026-27",
+   "comp": "Inserta Empleo",
+   "name": "4ª División",
+   "order": 4,
+   "teams": [
+    "valencia-cf-d",
+    "villarreal-cf-c",
+    "fb-denia-c",
+    "ue-alcudia-b",
+    "cd-onda-b"
+   ],
+   "jornadas": [
+    {
+     "id": "dn1213",
+     "n": 1,
+     "title": "Jornada de Niveles",
+     "venue": "Dénia",
+     "date": "2026-12-13",
+     "time": "10:00",
+     "addr": "",
+     "groups": [
+      {
+       "id": "dn4g0",
+       "name": "Grupo A",
+       "place": "El Rodat",
+       "teams": [
+        "valencia-cf-d",
+        "villarreal-cf-c"
+       ],
+       "matches": [
+        {
+         "id": "dn400",
+         "home": "valencia-cf-d",
+         "away": "villarreal-cf-c",
+         "time": "11:00",
+         "end": "11:20",
+         "field": "Campo 1"
+        },
+        {
+         "id": "dn401",
+         "home": "villarreal-cf-c",
+         "away": "valencia-cf-d",
+         "time": "12:00",
+         "end": "12:20",
+         "field": "Campo 1"
+        }
+       ],
+       "noTable": false
+      },
+      {
+       "id": "dn4g1",
+       "name": "Grupo B",
+       "place": "Diego Mena Cuesta",
+       "teams": [
+        "fb-denia-c",
+        "ue-alcudia-b",
+        "cd-onda-b"
+       ],
+       "matches": [
+        {
+         "id": "dn410",
+         "home": "fb-denia-c",
+         "away": "ue-alcudia-b",
+         "time": "10:00",
+         "end": "10:20",
+         "field": "Campo 2"
+        },
+        {
+         "id": "dn411",
+         "home": "ue-alcudia-b",
+         "away": "cd-onda-b",
+         "time": "11:00",
+         "end": "11:20",
+         "field": "Campo 2"
+        },
+        {
+         "id": "dn412",
+         "home": "fb-denia-c",
+         "away": "cd-onda-b",
+         "time": "12:30",
+         "end": "12:50",
+         "field": "Campo 2"
+        }
+       ],
+       "noTable": false
+      }
+     ]
+    }
+   ]
+  },
+  "eliana-1": {
+   "season": "2025-26",
+   "comp": "Copa de la Eliana",
+   "name": "1ª División",
+   "order": 1,
+   "teams": [],
+   "jornadas": []
+  },
+  "eliana-2": {
+   "season": "2025-26",
+   "comp": "Copa de la Eliana",
+   "name": "2ª División",
+   "order": 2,
+   "teams": [],
+   "jornadas": []
+  },
+  "eliana-3": {
+   "season": "2025-26",
+   "comp": "Copa de la Eliana",
+   "name": "3ª División",
+   "order": 3,
+   "teams": [],
+   "jornadas": []
+  },
+  "inserta-1": {
+   "season": "2025-26",
+   "comp": "Inserta Empleo",
+   "name": "1ª División",
+   "order": 1,
+   "teams": [],
+   "jornadas": []
+  },
+  "inserta-2": {
+   "season": "2025-26",
+   "comp": "Inserta Empleo",
+   "name": "2ª División",
+   "order": 2,
+   "teams": [],
+   "jornadas": []
+  },
+  "inserta-3": {
+   "season": "2025-26",
+   "comp": "Inserta Empleo",
+   "name": "3ª División",
+   "order": 3,
+   "teams": [],
+   "jornadas": []
+  },
+  "inserta-4": {
+   "season": "2025-26",
+   "comp": "Inserta Empleo",
+   "name": "4ª División",
+   "order": 4,
+   "teams": [],
+   "jornadas": []
+  },
+  "cup-1": {
+   "season": "2025-26",
+   "comp": "VIII Inclusion Cup",
+   "name": "1ª División",
+   "order": 1,
+   "teams": [],
+   "jornadas": []
+  },
+  "cup-2": {
+   "season": "2025-26",
+   "comp": "VIII Inclusion Cup",
+   "name": "2ª División",
+   "order": 2,
+   "teams": [],
+   "jornadas": []
+  },
+  "cup-3": {
+   "season": "2025-26",
+   "comp": "VIII Inclusion Cup",
+   "name": "3ª División",
+   "order": 3,
+   "teams": [],
+   "jornadas": []
+  },
+  "cup-4": {
+   "season": "2025-26",
+   "comp": "VIII Inclusion Cup",
+   "name": "4ª División",
+   "order": 4,
+   "teams": [],
+   "jornadas": []
+  },
+  "inserta-fc": {
+   "season": "2025-26",
+   "comp": "Inserta Empleo",
+   "name": "Fase Clasificatoria",
+   "order": 0,
+   "teams": [],
+   "jornadas": []
+  }
+ }
+}
