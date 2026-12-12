@@ -318,7 +318,7 @@ function vEquipo(){
 }
 function teamGrid(pick){
  const all=Object.values(teams).sort(tsort);
- return `<h2 class="sec">${pick?'Elige tu equipo':'Equipos de la liga'}</h2><input id="tq" type="search" placeholder="Buscar equipo…" aria-label="Buscar equipo" style="margin-bottom:12px"><div class="tg">${all.map(t=>`<${pick?'button':'a'} class="tc" data-q="${esc(t.name.toLowerCase())}" ${pick?`data-pick="${esc(t.id)}"`:`href="#club-${esc(t.id)}"`}>${badge(null,t.id,1)}<b>${esc(t.name)}</b></${pick?'button':'a'}>`).join('')||'<p class="empty">Aún no hay equipos.</p>'}</div>`;
+ return `<h2 class="sec">${pick?'Elige tu equipo':'Equipos de la liga'}</h2><input id="tq" type="search" placeholder="Buscar equipo…" aria-label="Buscar equipo" style="margin-bottom:12px"><div class="tg">${all.map(t=>`<${pick?'button':'a'} class="tc" data-s="${esc(t.name.toLowerCase())}" ${pick?`data-pick="${esc(t.id)}"`:`href="#club-${esc(t.id)}"`}>${badge(null,t.id,1)}<b>${esc(t.name)}</b></${pick?'button':'a'}>`).join('')||'<p class="empty">Aún no hay equipos.</p>'}</div>`;
 }
 function vTeams(){
  return `<div class="ey">Base de equipos</div><h1 class="tt">Equipos</h1><p class="sub">Cada equipo existe una sola vez y puede jugar en todas las competiciones y temporadas.</p>${edit?'<div class="org"><button class="ob s" id="newT">+ Nuevo equipo</button></div>':''}`+teamGrid(false);
@@ -360,7 +360,7 @@ function bind(r){
  $('#logout')&&($('#logout').onclick=()=>firebase.auth().signOut().then(()=>toast('Sesión cerrada')));
  $('#favb').onclick=()=>{location.hash='equipos'};
  $$('[data-pick]').forEach(b=>b.onclick=()=>{fav=fav===b.dataset.pick&&location.hash.startsWith('#club-')?'':b.dataset.pick;ls.set('lfi-fav2',fav);if(location.hash==='#equipos')location.hash='equipo';else render();toast(fav?'Ahora sigues a '+teams[fav].name:'Has dejado de seguir al equipo')});
- $('#tq')&&($('#tq').oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('.tc').forEach(x=>x.hidden=!x.dataset.q.includes(q))});
+ $('#tq')&&($('#tq').oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('.tc').forEach(x=>x.hidden=!x.dataset.s.includes(q))});
  $('#newT')&&($('#newT').onclick=()=>teamDlg(null));
  $('#pickT')&&($('#pickT').onclick=()=>pickDlg(cats[selCat]));
  $$('[data-comp]').forEach(a=>a.addEventListener('click',()=>{const[s2,c2,ci]=a.dataset.comp.split('|');season=s2;comp=c2;jCat=ci;ls.set('lfi-s',season);ls.set('lfi-c',comp)}));
@@ -453,9 +453,9 @@ async function seedData(){
 function crestFromFile(file){return new Promise((ok,ko)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const h=160,w=Math.round(img.width*h/img.height);const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);ok(cv.toDataURL('image/png'))};img.onerror=()=>ko(new Error('Imagen no válida'));img.src=u})}
 function pickDlg(c){
  const sel=new Set(tids(c)),all=Object.values(teams).sort(tsort),inMatch=new Set(allM(c).flatMap(m=>[m.home,m.away]));
- openDlg(`<h3>Equipos de ${esc(c.name)}</h3><p class="sub" style="margin:-8px 0 0">${esc(c.comp)} ${esc(c.season)}</p><input type="search" id="pq" placeholder="Buscar…" aria-label="Buscar equipo"><fieldset style="max-height:46dvh"><legend>${all.length} equipos en la base</legend>${all.map(t=>`<label class="ck" data-q="${esc(t.name.toLowerCase())}"><input type="checkbox" name="t" value="${esc(t.id)}" ${sel.has(t.id)?'checked':''}> ${badge(null,t.id)} ${esc(t.name)}</label>`).join('')}</fieldset><button type="button" class="gb" id="pnew">+ Crear un equipo nuevo</button>${btns('Guardar selección')}`,
+ openDlg(`<h3>Equipos de ${esc(c.name)}</h3><p class="sub" style="margin:-8px 0 0">${esc(c.comp)} ${esc(c.season)}</p><input type="search" id="pq" placeholder="Buscar…" aria-label="Buscar equipo"><fieldset style="max-height:46dvh"><legend>${all.length} equipos en la base</legend>${all.map(t=>`<label class="ck" data-s="${esc(t.name.toLowerCase())}"><input type="checkbox" name="t" value="${esc(t.id)}" ${sel.has(t.id)?'checked':''}> ${badge(null,t.id)} ${esc(t.name)}</label>`).join('')}</fieldset><button type="button" class="gb" id="pnew">+ Crear un equipo nuevo</button>${btns('Guardar selección')}`,
  fd=>{const ids=fd.getAll('t'),lost=[...inMatch].filter(x=>!ids.includes(x));if(lost.length){toast('No puedes quitar equipos que ya tienen partidos');return false}save({...c,teams:ids})},
- f=>{f.querySelector('#pq').oninput=e=>{const q=e.target.value.trim().toLowerCase();f.querySelectorAll('[data-q]').forEach(x=>x.hidden=!x.dataset.q.includes(q))};f.querySelector('#pnew').onclick=()=>{$('#dlg').close();teamDlg(null)}});
+ f=>{f.querySelector('#pq').oninput=e=>{const q=e.target.value.trim().toLowerCase();f.querySelectorAll("[data-s]").forEach(x=>x.hidden=!x.dataset.s.includes(q))};f.querySelector('#pnew').onclick=()=>{$('#dlg').close();teamDlg(null)}});
 }
 function rr(ids){const a=[...ids];if(a.length%2)a.push(null);const n=a.length,out=[];let arr=a;for(let r=0;r<n-1;r++){for(let i=0;i<n/2;i++){const x=arr[i],y=arr[n-1-i];if(x&&y)out.push(r%2&&i===0?[y,x]:[x,y])}arr=[arr[0],arr[n-1],...arr.slice(1,n-1)]}return out}
 function grpDlg(c,j,g){
