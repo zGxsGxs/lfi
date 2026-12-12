@@ -193,8 +193,8 @@
      "groups": [
       {
        "id": "dn1g0",
-       "name": "Grupo A",
-       "place": "El Rodat",
+       "name": "Grupo único",
+       "place": "",
        "teams": [
         "fb-denia-a",
         "espurna-a",
@@ -208,7 +208,8 @@
          "away": "espurna-a",
          "time": "10:00",
          "end": "10:20",
-         "field": "Campo 2"
+         "field": "Campo 2",
+         "place": "El Rodat"
         },
         {
          "id": "dn101",
@@ -216,7 +217,8 @@
          "away": "villarreal-cf-a",
          "time": "11:00",
          "end": "11:20",
-         "field": "Campo 2"
+         "field": "Campo 2",
+         "place": "El Rodat"
         },
         {
          "id": "dn102",
@@ -224,7 +226,8 @@
          "away": "villarreal-cf-a",
          "time": "12:00",
          "end": "12:20",
-         "field": "Campo 2"
+         "field": "Campo 2",
+         "place": "El Rodat"
         },
         {
          "id": "dn103",
@@ -232,7 +235,8 @@
          "away": "valencia-cf-a",
          "time": "12:30",
          "end": "12:50",
-         "field": "Campo 2"
+         "field": "Campo 2",
+         "place": "El Rodat"
         }
        ],
        "noTable": false
@@ -269,12 +273,18 @@
      "groups": [
       {
        "id": "dn2g0",
-       "name": "Grupo A",
-       "place": "El Rodat",
+       "name": "Grupo único",
+       "place": "",
        "teams": [
         "ud-oliva",
         "esglai-xativa",
-        "fb-denia-b"
+        "fb-denia-b",
+        "ue-alcudia-a",
+        "valencia-cf-b",
+        "cd-onda-a",
+        "aderes-burjassot",
+        "ribarroja-cf",
+        "auna-a"
        ],
        "matches": [
         {
@@ -283,7 +293,17 @@
          "away": "esglai-xativa",
          "time": "10:00",
          "end": "10:20",
-         "field": "Campo 1"
+         "field": "Campo 1",
+         "place": "El Rodat"
+        },
+        {
+         "id": "dn210",
+         "home": "ue-alcudia-a",
+         "away": "valencia-cf-b",
+         "time": "10:00",
+         "end": "10:20",
+         "field": "Campo 1",
+         "place": "Diego Mena Cuesta"
         },
         {
          "id": "dn201",
@@ -291,7 +311,17 @@
          "away": "ud-oliva",
          "time": "10:30",
          "end": "10:50",
-         "field": "Campo 1"
+         "field": "Campo 1",
+         "place": "El Rodat"
+        },
+        {
+         "id": "dn220",
+         "home": "aderes-burjassot",
+         "away": "ribarroja-cf",
+         "time": "10:30",
+         "end": "10:50",
+         "field": "Campo 2",
+         "place": "Diego Mena Cuesta"
         },
         {
          "id": "dn202",
@@ -299,28 +329,8 @@
          "away": "esglai-xativa",
          "time": "11:30",
          "end": "11:50",
-         "field": "Campo 1"
-        }
-       ],
-       "noTable": false
-      },
-      {
-       "id": "dn2g1",
-       "name": "Grupo B",
-       "place": "Diego Mena Cuesta",
-       "teams": [
-        "ue-alcudia-a",
-        "valencia-cf-b",
-        "cd-onda-a"
-       ],
-       "matches": [
-        {
-         "id": "dn210",
-         "home": "ue-alcudia-a",
-         "away": "valencia-cf-b",
-         "time": "10:00",
-         "end": "10:20",
-         "field": "Campo 1"
+         "field": "Campo 1",
+         "place": "El Rodat"
         },
         {
          "id": "dn211",
@@ -328,36 +338,8 @@
          "away": "valencia-cf-b",
          "time": "11:30",
          "end": "11:50",
-         "field": "Campo 1"
-        },
-        {
-         "id": "dn212",
-         "home": "ue-alcudia-a",
-         "away": "cd-onda-a",
-         "time": "12:00",
-         "end": "12:20",
-         "field": "Campo 1"
-        }
-       ],
-       "noTable": false
-      },
-      {
-       "id": "dn2g2",
-       "name": "Grupo C",
-       "place": "Diego Mena Cuesta",
-       "teams": [
-        "aderes-burjassot",
-        "ribarroja-cf",
-        "auna-a"
-       ],
-       "matches": [
-        {
-         "id": "dn220",
-         "home": "aderes-burjassot",
-         "away": "ribarroja-cf",
-         "time": "10:30",
-         "end": "10:50",
-         "field": "Campo 2"
+         "field": "Campo 1",
+         "place": "Diego Mena Cuesta"
         },
         {
          "id": "dn221",
@@ -365,7 +347,17 @@
          "away": "ribarroja-cf",
          "time": "11:30",
          "end": "11:50",
-         "field": "Campo 2"
+         "field": "Campo 2",
+         "place": "Diego Mena Cuesta"
+        },
+        {
+         "id": "dn212",
+         "home": "ue-alcudia-a",
+         "away": "cd-onda-a",
+         "time": "12:00",
+         "end": "12:20",
+         "field": "Campo 1",
+         "place": "Diego Mena Cuesta"
         },
         {
          "id": "dn222",
@@ -373,7 +365,8 @@
          "away": "aderes-burjassot",
          "time": "12:00",
          "end": "12:20",
-         "field": "Campo 2"
+         "field": "Campo 2",
+         "place": "Diego Mena Cuesta"
         }
        ],
        "noTable": false
@@ -407,12 +400,15 @@
      "groups": [
       {
        "id": "dn3g0",
-       "name": "Grupo A",
-       "place": "El Rodat",
+       "name": "Grupo único",
+       "place": "",
        "teams": [
         "valencia-cf-c",
         "espurna-b",
-        "villarreal-cf-b"
+        "villarreal-cf-b",
+        "mislata-cf",
+        "auna-b",
+        "cd-acero"
        ],
        "matches": [
         {
@@ -421,44 +417,17 @@
          "away": "espurna-b",
          "time": "10:30",
          "end": "10:50",
-         "field": "Campo 2"
+         "field": "Campo 2",
+         "place": "El Rodat"
         },
-        {
-         "id": "dn301",
-         "home": "villarreal-cf-b",
-         "away": "espurna-b",
-         "time": "11:30",
-         "end": "11:50",
-         "field": "Campo 2"
-        },
-        {
-         "id": "dn302",
-         "home": "villarreal-cf-b",
-         "away": "valencia-cf-c",
-         "time": "12:30",
-         "end": "12:50",
-         "field": "Campo 1"
-        }
-       ],
-       "noTable": false
-      },
-      {
-       "id": "dn3g1",
-       "name": "Grupo B",
-       "place": "Diego Mena Cuesta",
-       "teams": [
-        "mislata-cf",
-        "auna-b",
-        "cd-acero"
-       ],
-       "matches": [
         {
          "id": "dn310",
          "home": "mislata-cf",
          "away": "auna-b",
          "time": "10:30",
          "end": "10:50",
-         "field": "Campo 1"
+         "field": "Campo 1",
+         "place": "Diego Mena Cuesta"
         },
         {
          "id": "dn311",
@@ -466,7 +435,26 @@
          "away": "cd-acero",
          "time": "11:00",
          "end": "11:20",
-         "field": "Campo 1"
+         "field": "Campo 1",
+         "place": "Diego Mena Cuesta"
+        },
+        {
+         "id": "dn301",
+         "home": "villarreal-cf-b",
+         "away": "espurna-b",
+         "time": "11:30",
+         "end": "11:50",
+         "field": "Campo 2",
+         "place": "El Rodat"
+        },
+        {
+         "id": "dn302",
+         "home": "villarreal-cf-b",
+         "away": "valencia-cf-c",
+         "time": "12:30",
+         "end": "12:50",
+         "field": "Campo 1",
+         "place": "El Rodat"
         },
         {
          "id": "dn312",
@@ -474,7 +462,8 @@
          "away": "cd-acero",
          "time": "12:30",
          "end": "12:50",
-         "field": "Campo 1"
+         "field": "Campo 1",
+         "place": "Diego Mena Cuesta"
         }
        ],
        "noTable": false
@@ -507,37 +496,11 @@
      "groups": [
       {
        "id": "dn4g0",
-       "name": "Grupo A",
-       "place": "El Rodat",
+       "name": "Grupo único",
+       "place": "",
        "teams": [
         "valencia-cf-d",
-        "villarreal-cf-c"
-       ],
-       "matches": [
-        {
-         "id": "dn400",
-         "home": "valencia-cf-d",
-         "away": "villarreal-cf-c",
-         "time": "11:00",
-         "end": "11:20",
-         "field": "Campo 1"
-        },
-        {
-         "id": "dn401",
-         "home": "villarreal-cf-c",
-         "away": "valencia-cf-d",
-         "time": "12:00",
-         "end": "12:20",
-         "field": "Campo 1"
-        }
-       ],
-       "noTable": false
-      },
-      {
-       "id": "dn4g1",
-       "name": "Grupo B",
-       "place": "Diego Mena Cuesta",
-       "teams": [
+        "villarreal-cf-c",
         "fb-denia-c",
         "ue-alcudia-b",
         "cd-onda-b"
@@ -549,7 +512,17 @@
          "away": "ue-alcudia-b",
          "time": "10:00",
          "end": "10:20",
-         "field": "Campo 2"
+         "field": "Campo 2",
+         "place": "Diego Mena Cuesta"
+        },
+        {
+         "id": "dn400",
+         "home": "valencia-cf-d",
+         "away": "villarreal-cf-c",
+         "time": "11:00",
+         "end": "11:20",
+         "field": "Campo 1",
+         "place": "El Rodat"
         },
         {
          "id": "dn411",
@@ -557,7 +530,17 @@
          "away": "cd-onda-b",
          "time": "11:00",
          "end": "11:20",
-         "field": "Campo 2"
+         "field": "Campo 2",
+         "place": "Diego Mena Cuesta"
+        },
+        {
+         "id": "dn401",
+         "home": "villarreal-cf-c",
+         "away": "valencia-cf-d",
+         "time": "12:00",
+         "end": "12:20",
+         "field": "Campo 1",
+         "place": "El Rodat"
         },
         {
          "id": "dn412",
@@ -565,7 +548,8 @@
          "away": "cd-onda-b",
          "time": "12:30",
          "end": "12:50",
-         "field": "Campo 2"
+         "field": "Campo 2",
+         "place": "Diego Mena Cuesta"
         }
        ],
        "noTable": false

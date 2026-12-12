@@ -152,6 +152,8 @@ legend{font-weight:600;font-size:15px;padding:0 4px}
 .sts input:focus-visible+span{outline:3px solid var(--lime)}
 textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);width:100%;font:inherit;font-size:16px;color:inherit}
 .lgi{width:44px;height:44px;border-radius:12px;background:#fff;padding:3px;flex:none;object-fit:contain}
+.phd{display:flex;align-items:center;gap:6px;margin:14px 0 2px;padding:8px 12px;border-radius:10px;background:var(--tint);color:var(--g);font-weight:700;font-size:15px;text-decoration:none}.phd span{margin-left:auto}
+.psec+.psec{margin-top:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -194,6 +196,7 @@ const hasScore=m=>m.hs!=null&&m.hs!==''&&m.as!=null&&m.as!=='';
 const mStatus=m=>m.status||(hasScore(m)?'played':'pending');
 const played=m=>mStatus(m)==='played'&&hasScore(m);
 const isLive=m=>mStatus(m)==='live';
+const mPlace=(m,g)=>m.place||g?.place||'';
 const mapQ=(name,venue)=>[name,venue].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(', ');
 const gmaps=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const amaps=q=>'https://maps.apple.com/?q='+encodeURIComponent(q);
@@ -295,10 +298,16 @@ function vJornada(id){
  if(L)h+=`<div class="locs" role="group" aria-label="Ubicación">${locs.map((x,i)=>`<button class="${i===locSel?'on':''}" aria-pressed="${i===locSel}" data-loc="${i}">${x.town?'📍 ':''}${esc(x.name)}</button>`).join('')}</div><div class="mp" aria-hidden="true"><i style="top:30%;transform:rotate(-14deg)"></i><i style="top:62%;transform:rotate(8deg)"></i><i style="top:40%;transform:rotate(72deg)"></i><em>${esc(L.name)}</em></div><div class="row w" style="margin-top:12px"><a class="lnk" href="${gmaps(Q)}" target="_blank" rel="noopener">Google Maps ↗</a><a class="lnk" href="${amaps(Q)}" target="_blank" rel="noopener">Apple Maps ↗</a></div>`;
  if(false)h+=`<div class="mp" aria-hidden="true"><i style="top:30%;transform:rotate(-14deg)"></i><i style="top:62%;transform:rotate(8deg)"></i><i style="top:40%;transform:rotate(72deg)"></i><em>${esc(j.venue)}</em></div><p style="margin:14px 0 0"><a class="win" style="font-weight:700" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent((j.addr?j.addr+', ':'')+j.venue)}" target="_blank" rel="noopener">Abrir mapa de la localidad ↗</a></p>`;
  h+=`</section>`;
- if(edit)h+=`<div class="org"><button class="ob" id="editJ">Editar jornada</button><button class="ob" id="addG">+ Grupo en ${esc(divShort(c.name))}</button></div>`;
+ const multi=j.cats.some(x=>((x.jornadas.find(y=>y.id===id)?.groups)||[]).length>1);
+ if(edit)h+=`<div class="org">${multi?'<button class="ob s" id="mergeG">Unir grupos (un grupo por división)</button>':''}<button class="ob" id="editJ">Editar jornada</button><button class="ob" id="addG">+ Grupo en ${esc(divShort(c.name))}</button></div>`;
  h+=`<h2 class="sec">Grupos y partidos</h2><label style="display:grid;gap:6px;font-weight:600">Categoría<select id="jCat">${j.cats.map(x=>`<option value="${esc(x.id)}" ${x.id===jCat?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`;
  const gs=cj.groups||[];
- h+=gs.length?gs.map(g=>`<section class="grp card"><div class="gh"><div class="sp"><h3>${esc(g.name)}</h3>${g.place?`<a class="sub" style="font-size:14px;text-decoration:none" href="${gmaps((pls.find(p=>p.name===g.place)||{}).addr||mapQ(g.place,j.venue))}" target="_blank" rel="noopener">📍 ${esc(g.place)} ↗</a>`:''}</div>${edit?`<button class="gb" data-am="${esc(g.id)}">+ Partido</button><button class="gb" data-eg="${esc(g.id)}">Editar</button>`:''}</div>${(g.matches||[]).length?g.matches.map(m=>matchHTML(c,cj,g,m)).join(''):'<p class="empty">Sin partidos.</p>'}${(g.teams||[]).length>2&&!g.noTable?`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mut);font-weight:600;padding:8px 0">Clasificación del grupo</summary>${tableHTML(c,table(c,g.teams,g.matches||[]),'')}</details>`:''}</section>`).join(''):'<p class="empty">Los grupos de esta división aún no están publicados.</p>';
+ const plLink=pl=>`<a class="phd" href="${gmaps((pls.find(p=>p.name===pl)||{}).addr||mapQ(pl,j.venue))}" target="_blank" rel="noopener">📍 ${esc(pl)} <span>↗</span></a>`;
+ const byPlace=g=>{const ms=[...(g.matches||[])].sort((a,b)=>(a.time||'').localeCompare(b.time||''));const ps=[...new Set(ms.map(m=>mPlace(m,g)))];
+  if(ps.length<=1)return (ps[0]?plLink(ps[0]):'')+ms.map(m=>matchHTML(c,cj,g,m)).join('');
+  return ps.map(pl=>`<div class="psec">${pl?plLink(pl):'<span class="phd">Instalación por confirmar</span>'}${ms.filter(m=>mPlace(m,g)===pl).map(m=>matchHTML(c,cj,g,m)).join('')}</div>`).join('')};
+ const single=gs.length===1;
+ h+=gs.length?gs.map(g=>`<section class="grp card"><div class="gh"><div class="sp"><h3>${single&&/^grupo único$/i.test(g.name)?'Partidos':esc(g.name)}</h3></div>${edit?`<button class="gb" data-am="${esc(g.id)}">+ Partido</button><button class="gb" data-eg="${esc(g.id)}">Editar</button>`:''}</div>${(g.matches||[]).length?byPlace(g):'<p class="empty">Sin partidos.</p>'}${(g.teams||[]).length>2&&!g.noTable?`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mut);font-weight:600;padding:8px 0">Clasificación ${single?'de la jornada':'del grupo'}</summary>${tableHTML(c,table(c,g.teams,g.matches||[]),'')}</details>`:''}</section>`).join(''):'<p class="empty">Los partidos de esta división aún no están publicados.</p>';
  if(edit&&gs.length)h+='<p class="foot">Toca un partido para poner la hora, el campo o el resultado.</p>';
  return h;
 }
@@ -328,7 +337,7 @@ function vClub(id,mine){
  if(dn.length)h+=`<h2 class="sec">Resultados</h2><div class="card" style="padding:2px 16px">${mList(dn.slice(0,20),id)}</div>`;
  return h;
 }
-function mList(l,id){return l.map(({c,j,g,m})=>`<a class="um" style="display:block;text-decoration:none" href="#jornada-${esc(j.id)}" data-comp="${esc(c.season+'|'+c.comp+'|'+c.id)}"><div class="row"><span class="sp">${esc(longD(j.date))}${j.venue?' · '+esc(j.venue):''}</span></div><div class="row" style="margin-top:4px"><span class="sp">${esc([m.time,g.place,m.field,divShort(c.name)+' Div.'].filter(Boolean).join(' · '))}</span>${isLive(m)?`<span class="tag lv"><i class="dot"></i>${esc(m.hs??0)} - ${esc(m.as??0)}</span>`:played(m)?`<span class="tag">${esc(m.hs)} - ${esc(m.as)}</span>`:'<span class="tag b">◷ Pendiente</span>'}</div><div class="vs">${badge(c,m.home)}<span>${esc(team(c,m.home).name)}</span> <span style="color:var(--mut)">vs</span> ${badge(c,m.away)}<span>${esc(team(c,m.away).name)}</span></div></a>`).join('')}
+function mList(l,id){return l.map(({c,j,g,m})=>`<a class="um" style="display:block;text-decoration:none" href="#jornada-${esc(j.id)}" data-comp="${esc(c.season+'|'+c.comp+'|'+c.id)}"><div class="row"><span class="sp">${esc(longD(j.date))}${j.venue?' · '+esc(j.venue):''}</span></div><div class="row" style="margin-top:4px"><span class="sp">${esc([m.time,mPlace(m,g),m.field,divShort(c.name)+' Div.'].filter(Boolean).join(' · '))}</span>${isLive(m)?`<span class="tag lv"><i class="dot"></i>${esc(m.hs??0)} - ${esc(m.as??0)}</span>`:played(m)?`<span class="tag">${esc(m.hs)} - ${esc(m.as)}</span>`:'<span class="tag b">◷ Pendiente</span>'}</div><div class="vs">${badge(c,m.home)}<span>${esc(team(c,m.home).name)}</span> <span style="color:var(--mut)">vs</span> ${badge(c,m.away)}<span>${esc(team(c,m.away).name)}</span></div></a>`).join('')}
 
 function route(){const h=location.hash.slice(1)||'inicio';
  if(h.startsWith('jornada-'))return{r:'calendario',j:h.slice(8)};
@@ -359,6 +368,7 @@ function bind(r){
  $$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
  $('#jCat')&&($('#jCat').onchange=e=>{jCat=e.target.value;render()});
  $('#newJ')&&($('#newJ').onclick=()=>jorDlg(null));
+ $('#mergeG')&&($('#mergeG').onclick=()=>{const jj=compJornadas().find(x=>x.id===r.j);confirmDel('Cada división de esta jornada quedará en un solo grupo. Cada partido conservará su instalación, campo, hora y resultado.',()=>{jj.cats.forEach(cc=>upJ(cc,jj.id,x=>{const gs=x.groups||[];if(gs.length<2)return x;const ms=gs.flatMap(g=>(g.matches||[]).map(m=>({...m,place:mPlace(m,g)}))).sort((a,b)=>(a.time||'').localeCompare(b.time||''));return {...x,groups:[{id:gs[0].id,name:'Grupo único',place:'',teams:[...new Set(gs.flatMap(g=>g.teams||[]))],matches:ms,noTable:false}]}}));toast('Grupos unidos')},'Sí, unir')});
  $('#editJ')&&($('#editJ').onclick=()=>jorDlg(compJornadas().find(x=>x.id===r.j)));
  $('#newCat')&&($('#newCat').onclick=()=>catDlg(null));
  $('#editCat')&&($('#editCat').onclick=()=>catDlg(cats[selCat]));
@@ -383,7 +393,7 @@ function openDlg(html,onSubmit,after){
  after?.(f);d.showModal();
 }
 const btns=(ok='Guardar',del)=>`<button class="pb" value="ok">${ok}</button><div class="row">${del?'<button class="gb db" value="del" formnovalidate>Borrar</button>':''}<span class="sp"></span><button class="gb" value="x" formnovalidate>Cancelar</button></div>`;
-const confirmDel=(txt,cb)=>openDlg(`<h3>¿Seguro?</h3><p>${esc(txt)}</p>${btns('Sí, borrar')}`,()=>cb());
+const confirmDel=(txt,cb,ok='Sí, borrar')=>openDlg(`<h3>¿Seguro?</h3><p>${esc(txt)}</p>${btns(ok)}`,()=>cb());
 
 function jorDlg(j){
  const cs=curCats();const n=j?.n??(Math.max(0,...compJornadas().map(x=>x.n))+1);const inJ=new Set(j?j.cats.map(c=>c.id):cs.map(c=>c.id));
@@ -467,14 +477,14 @@ function matchDlg(c,j,gid,mid){
  const hs=m?.hs??0,as=m?.as??0;
  openDlg(`<h3>${m?'Partido':'Nuevo partido'}</h3><p class="sub" style="margin:-8px 0 0">${esc(g.name)} · ${esc(c.name)}</p>
  <label>Equipo local<select name="home">${opt(m?.home||pool[0])}</select></label><label>Equipo visitante<select name="away">${opt(m?.away||pool[1])}</select></label>
- <div class="row"><label style="flex:1">Hora<input name="time" type="time" value="${esc(m?.time||'')}"></label><label style="flex:1">Fin<input name="end" type="time" value="${esc(m?.end||'')}"></label></div><div class="row"><label style="flex:1">Campo<input name="field" value="${esc(m?.field||'')}" placeholder="Campo 1"></label></div>
+ <div class="row"><label style="flex:1">Hora<input name="time" type="time" value="${esc(m?.time||'')}"></label><label style="flex:1">Fin<input name="end" type="time" value="${esc(m?.end||'')}"></label></div><div class="row"><label style="flex:2">Instalación<input name="place" list="mpl" value="${esc(m?mPlace(m,g):(g.place||''))}" placeholder="El Rodat"><datalist id="mpl">${jPlaces(j,[c]).map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist></label><label style="flex:1">Campo<input name="field" value="${esc(m?.field||'')}" placeholder="Campo 1"></label></div>
  <h3 style="margin-top:6px">Introducir resultado</h3>
  <div class="sb">${['h','a'].map((k,i)=>`<div class="sbx"><span data-nm="${k}"></span><div class="stp"><button type="button" data-d="${k}" data-v="-1" aria-label="Restar gol">−</button><output id="o${k}">${i?as:hs}</output><button type="button" data-d="${k}" data-v="1" aria-label="Sumar gol">+</button></div></div>`).join('')}</div>
  <fieldset class="sts"><legend>Estado del partido</legend>${[['pending','Pendiente'],['live','En juego'],['played','Finalizado']].map(([v,l])=>`<label><input type="radio" name="st" value="${v}" ${(m?mStatus(m):'pending')===v?'checked':''}><span>${l}</span></label>`).join('')}</fieldset><p class="sub" style="margin:-6px 0 0;font-size:14px">«En juego» muestra el marcador en directo sin contar para la clasificación. Al finalizar, cuenta.</p>
  ${btns('Guardar partido',!!m)}`,
  (fd,a)=>{
   if(a==='del'){upJ(c,j.id,x=>({...x,groups:x.groups.map(y=>y.id===gid?{...y,matches:y.matches.filter(z=>z.id!==mid)}:y)}));return}
-  const st=fd.get('st')||'pending',sc=st!=='pending',nm={...(m||{id:uid()}),home:fd.get('home'),away:fd.get('away'),time:fd.get('time')||'',end:fd.get('end')||'',field:fd.get('field').trim(),status:st,hs:sc?+$('#oh').value:null,as:sc?+$('#oa').value:null};
+  const st=fd.get('st')||'pending',sc=st!=='pending',nm={...(m||{id:uid()}),home:fd.get('home'),away:fd.get('away'),time:fd.get('time')||'',end:fd.get('end')||'',field:fd.get('field').trim(),place:fd.get('place').trim(),status:st,hs:sc?+$('#oh').value:null,as:sc?+$('#oa').value:null};
   if(nm.home===nm.away){toast('Elige dos equipos distintos');return false}
   upJ(c,j.id,x=>({...x,groups:x.groups.map(y=>y.id===gid?{...y,matches:m?y.matches.map(z=>z.id===mid?nm:z):[...(y.matches||[]),nm]}:y)}));toast(st==='live'?'Marcador en vivo actualizado':st==='played'?'Resultado final guardado':'Partido guardado');
  },f=>{
