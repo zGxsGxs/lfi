@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
-<meta name="theme-color" content="#0b4f30">
+<meta name="theme-color" content="#0a3d78">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -13,10 +13,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f6f2,#0c1410);--card:light-dark(#fff,#15201a);--ink:light-dark(#17261e,#e9f2ec);--mut:light-dark(#5d6b63,#9db0a5);--line:light-dark(#e1e8e2,#25342b);--g:light-dark(#0d6b3f,#5fd394);--gd:#0b4f30;--tint:light-dark(#e4f2e7,#1c3326);--lime:#c8f169;--warn:light-dark(#e9edf9,#26304a);--warnk:light-dark(#2c4a9a,#a9c0ff)}
+:root{color-scheme:light dark;--bg:light-dark(#f2f5fa,#0a1220);--card:light-dark(#fff,#131c2e);--ink:light-dark(#14213a,#e8eef8);--mut:light-dark(#5a6780,#9fb0c8);--line:light-dark(#dfe6f0,#24324a);--g:light-dark(#0b5fb0,#6cb8ff);--gd:#0a3d78;--tint:light-dark(#e5f0fb,#16294a);--lime:#5cc8ff;--warn:light-dark(#e9edf9,#26304a);--warnk:light-dark(#2c4a9a,#a9c0ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:light-dark(#e6ece6,#070c09);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:light-dark(#e4eaf3,#060a14);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
 .ph{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--bg);position:relative;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em}
 a{color:inherit}
@@ -73,8 +73,8 @@ tr:last-child td{border-bottom:0}
 td.pt{font-weight:800;color:var(--g)}
 tr.me td{background:var(--tint)}
 .tn{display:flex;align-items:center;gap:8px;font-weight:600}
-.mp{height:124px;border-radius:14px;margin-top:14px;background:light-dark(#e3eddc,#1b2b20);position:relative;overflow:hidden}
-.mp i{position:absolute;background:light-dark(#fff,#2a3d31);height:14px;width:160%;left:-30%}
+.mp{height:124px;border-radius:14px;margin-top:14px;background:light-dark(#dde8f5,#17243b);position:relative;overflow:hidden}
+.mp i{position:absolute;background:light-dark(#fff,#2a3a55);height:14px;width:160%;left:-30%}
 .mp em{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--gd);color:#fff;font-style:normal;font-weight:700;padding:7px 14px;border-radius:10px;white-space:nowrap}
 .mp em::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-right:7px;vertical-align:1px}
 .grp{margin-top:16px}
@@ -98,7 +98,7 @@ tr.me td{background:var(--tint)}
 .ft button.on{background:var(--gd);color:#fff;border-color:var(--gd)}
 .org{margin:12px 0;display:flex;gap:8px;flex-wrap:wrap}
 .ob{min-height:44px;padding:0 14px;border-radius:12px;border:1px dashed var(--g);background:none;color:var(--g);font-weight:700}
-.ob.s{border-style:solid;background:var(--g);color:light-dark(#fff,#0c1410)}
+.ob.s{border-style:solid;background:var(--g);color:light-dark(#fff,#0a1220)}
 .empty{color:var(--mut);text-align:center;padding:22px 8px}
 .back{display:inline-flex;align-items:center;gap:6px;color:var(--g);font-weight:700;text-decoration:none;margin-bottom:16px;min-height:44px}
 .bn{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);z-index:6}
@@ -106,7 +106,7 @@ tr.me td{background:var(--tint)}
 .bn a.on{background:var(--tint);color:var(--g)}
 .bn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:100%;max-width:480px;max-height:92dvh;margin:auto auto 0;border-radius:24px 24px 0 0}
-dialog::backdrop{background:rgba(4,12,8,.55)}
+dialog::backdrop{background:rgba(4,8,20,.55)}
 .dl{padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px}
 .dl h3{font-size:22px;font-weight:800}
 .dl label{display:grid;gap:6px;font-weight:600;font-size:15px}
@@ -151,6 +151,7 @@ legend{font-weight:600;font-size:15px;padding:0 4px}
 .sts input[value=live]:checked+span{background:#d93025;border-color:#d93025}
 .sts input:focus-visible+span{outline:3px solid var(--lime)}
 textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);width:100%;font:inherit;font-size:16px;color:inherit}
+.lgi{width:44px;height:44px;border-radius:12px;background:#fff;padding:3px;flex:none;object-fit:contain}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -161,7 +162,7 @@ textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;backg
 <body>
 <div class="ph">
  <header class="hd">
-  <div class="lg" aria-hidden="true"><b>LFI</b></div>
+  <img class="lgi" src="logo.png" alt="" width="44" height="44">
   <div class="bt"><b>LFI</b><small>Fútbol para todos</small></div>
   <button class="pill" id="theme">☾ Oscuro</button>
  </header>
@@ -183,7 +184,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const COLORS=['#1f4fbf','#b3262e','#0d6b3f','#7b3fb5','#d9771b','#127a86','#333d47','#b8237a'];
+const COLORS=['#1f4fbf','#b3262e','#0b5fb0','#7b3fb5','#d9771b','#127a86','#333d47','#b8237a'];
 let cats={},teams={},db=null,user=null,edit=false,locSel=0,season=ls.get('lfi-s',''),comp=ls.get('lfi-c',''),selCat=ls.get('lfi-cat',''),tab='jornadas',jCat='',fav=ls.get('lfi-fav2','');
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
 const D=d=>new Date(d+'T12:00');
@@ -202,7 +203,7 @@ const team=(c,id)=>teams[id]||(c?.teams||[]).find(t=>t&&t.id===id)||{name:'—',
 const tids=c=>(c.teams||[]).map(t=>typeof t==='string'?t:t.id).filter(Boolean);
 const crestUrl=t=>{const c=t.crest||'';return /^crests\/[a-z0-9-]+\.png$/.test(c)||/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(c)?c:''};
 const tsort=(a,b)=>a.name.localeCompare(b.name,'es');
-const badge=(c,id,l)=>{const t=team(c,id),u=crestUrl(t);return u?`<img class="cr ${l?'l':''}" src="${u}" alt="">`:`<span class="sh ${l?'l':''}" style="background:${/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#5d6b63'}">${esc(t.short||initials(t.name))}</span>`};
+const badge=(c,id,l)=>{const t=team(c,id),u=crestUrl(t);return u?`<img class="cr ${l?'l':''}" src="${u}" alt="">`:`<span class="sh ${l?'l':''}" style="background:${/^#[0-9a-f]{6}$/i.test(t.color||'')?t.color:'#5a6780'}">${esc(t.short||initials(t.name))}</span>`};
 const tlink=(c,id)=>`<a class="tl2" href="#club-${esc(id)}">${esc(team(c,id).name)}</a>`;
 const divShort=n=>{const m=String(n).match(/^(\d+)\s*ª/);return m?m[1]+'ª':n};
 const divLabel=n=>{const m=String(n).match(/^(\d+ª)\s*(.*)$/);return m?[m[1],m[2]||'']:[n,'']};
@@ -424,7 +425,7 @@ function teamDlg(tid){
   if(Object.values(teams).some(x=>x.id!==nt.id&&x.name.toLowerCase()===nt.name.toLowerCase())){toast('Ya existe un equipo con ese nombre');return false}
   saveTeam(nt);
  },f=>{
-  const pv=()=>{f.querySelector('#cprev').innerHTML=crestUrl({crest})?`<img class="cr l" src="${crestUrl({crest})}" alt="Escudo">`:'<span class="sh l" style="background:#5d6b63">?</span>'};pv();
+  const pv=()=>{f.querySelector('#cprev').innerHTML=crestUrl({crest})?`<img class="cr l" src="${crestUrl({crest})}" alt="Escudo">`:'<span class="sh l" style="background:#5a6780">?</span>'};pv();
   f.querySelector('#cdel')&&(f.querySelector('#cdel').onclick=()=>{crest='';pv()});
   f.querySelector('#cfile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{crest=await crestFromFile(file);pv()}catch(err){toast(err.message)}};
  });
