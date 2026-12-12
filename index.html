@@ -205,6 +205,7 @@ button.m{cursor:pointer;color:inherit;font:inherit}
 .pp:active,.pm:active{transform:scale(.95)}.pr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.pr:last-child{border-bottom:0}
 .adimg{width:100%;max-height:52dvh;object-fit:contain;border-radius:16px;background:#fff}
 .adr{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.adr img{width:56px;height:56px;object-fit:cover;border-radius:10px;background:#fff}.adr small{display:block;color:var(--mut);font-size:13px}.adr .ads{color:var(--g);font-weight:600}.adb{display:grid;gap:4px}.adb .gb{min-height:34px;padding:0 10px;font-size:13px}
+[hidden]{display:none!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -414,7 +415,7 @@ function render(){
 }
 
 function bind(r){
- $('#gear').classList.toggle('on',edit);updNet();if(r.panel)bindPanel();$('#pnGo')&&($('#pnGo').onclick=()=>location.hash='directo');
+ $('#gear').classList.toggle('on',edit);if(!edit)hideUndo();updNet();if(r.panel)bindPanel();$('#pnGo')&&($('#pnGo').onclick=()=>location.hash='directo');
  $$('[data-mv]').forEach(b=>b.onclick=()=>mSheet(b.dataset.mv));$('#shJ')&&($('#shJ').onclick=()=>{const r2=route();const j=compJornadas().find(x=>x.id===r2.j);if(j)jSummary(j,jCat)});$('#icsT')&&($('#icsT').onclick=()=>clubIcs($('#icsT').dataset.id));
  $('#seed')&&($('#seed').onclick=seedData);
  $('#spMan')&&($('#spMan').onclick=spDlg);$('#adMan')&&($('#adMan').onclick=adsDlg);$('#ntNew')&&($('#ntNew').onclick=ntDlg);$$('[data-ntd]').forEach(b=>b.onclick=()=>confirmDel('Se borrará el aviso.',()=>saveMeta({notices:(meta.notices||[]).filter(n=>n.id!==b.dataset.ntd)})));
@@ -716,7 +717,7 @@ function pushUndo(k,prev,label){undoStack.push({k,prev,label});if(undoStack.leng
 function undo(){const u=undoStack.pop();if(!u){toast('No hay nada que deshacer');return}const[cid,jid,gid,mid]=u.k.split('|'),c=cats[cid];if(!c)return;
  upJ(c,jid,j=>({...j,groups:j.groups.map(g=>g.id!==gid?g:{...g,matches:u.prev?((g.matches||[]).some(m=>m.id===mid)?g.matches.map(m=>m.id===mid?u.prev:m):[...(g.matches||[]),u.prev]):(g.matches||[]).filter(m=>m.id!==mid)})}));
  hideUndo();toast(tx('Deshecho')+': '+u.label)}
-function showUndo(label){const b=$('#undob');b.querySelector('span').textContent=label;b.hidden=false;b.classList.add('on');clearTimeout(showUndo.t);showUndo.t=setTimeout(hideUndo,7000)}
+function showUndo(label){if(!edit)return;const b=$('#undob');b.querySelector('span').textContent=label;b.hidden=false;b.classList.add('on');clearTimeout(showUndo.t);showUndo.t=setTimeout(hideUndo,7000)}
 function hideUndo(){const b=$('#undob');b.classList.remove('on');b.hidden=true}
 const goalLbl=(k,side,d)=>{const x=findM(k);if(!x)return '';const t=team(x.c,side==='hs'?x.m.home:x.m.away).name;return d>0?`${tx('Gol de')} ${t}`:`${tx('Gol quitado a')} ${t}`};
 const qGoal=(k,side,d)=>setMatch(k,z=>{z[side]=Math.max(0,(+z[side]||0)+d);z.hs=+z.hs||0;z.as=+z.as||0;if(mStatus(z)==='pending')z.status='live';return z},goalLbl(k,side,d));
