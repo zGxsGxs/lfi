@@ -200,7 +200,7 @@ const mPlace=(m,g)=>m.place||g?.place||'';
 const mapQ=(name,venue)=>[name,venue].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(', ');
 const gmaps=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const amaps=q=>'https://maps.apple.com/?q='+encodeURIComponent(q);
-const jPlaces=(j,cs)=>{const l=[...(j.places||[])];(cs||[]).forEach(c=>((c.jornadas||[]).find(x=>x.id===j.id)?.groups||[]).forEach(g=>{if(g.place&&!l.some(p=>p.name===g.place))l.push({name:g.place})}));return l};
+const jPlaces=(j,cs)=>{const l=[...(j.places||[])];const add=n=>{if(n&&!l.some(p=>p.name===n))l.push({name:n})};(cs||[]).forEach(c=>((c.jornadas||[]).find(x=>x.id===j.id)?.groups||[]).forEach(g=>{add(g.place);(g.matches||[]).forEach(m=>add(m.place))}));return l};
 const initials=n=>{const w=String(n).replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(x=>x&&!/^(de|del|la|el|los|las|cd|cf|ud|y)$/i.test(x));return((w[0]||'?')[0]+(w[1]?.[0]||w[0]?.[1]||'')).toUpperCase()};
 const team=(c,id)=>teams[id]||(c?.teams||[]).find(t=>t&&t.id===id)||{name:'—',id};
 const tids=c=>(c.teams||[]).map(t=>typeof t==='string'?t:t.id).filter(Boolean);
@@ -292,7 +292,7 @@ function vJornada(id){
  if(!j)return `<a class="back" href="#calendario">← Volver al calendario</a><p class="empty">Esta jornada no existe en la competición elegida.</p>`;
  if(!j.cats.find(c=>c.id===jCat))jCat=(j.cats.find(c=>favParts()&&tids(c).includes(fav))||j.cats[0]).id;
  const c=cats[jCat],cj=c.jornadas.find(x=>x.id===id),up=(j.date||'9999')>=today;
- const places=[...new Set(j.cats.flatMap(x=>(x.jornadas.find(y=>y.id===id)?.groups||[]).map(g=>g.place).filter(Boolean)))];
+ const places=jPlaces(j,j.cats).map(p=>p.name);
  let h=`<a class="back" href="#calendario">← Volver al calendario</a><section class="card"><div class="ey">${esc(comp)} · ${esc(jName(j))}</div><h1 class="tt" style="font-size:28px">${esc(jName(j))}${j.venue?' en '+esc(j.venue):''}</h1><p class="sub">${esc(longD(j.date))}${j.time?' · Desde las '+esc(j.time):''}</p><p class="row" style="margin:10px 0">📍 ${esc(j.venue||'Sede por confirmar')}${j.addr?' · '+esc(j.addr):''}</p>${places.length?`<p class="sub" style="margin:-4px 0 10px">Instalaciones: ${places.map(esc).join(' · ')}</p>`:''}<div class="row w"><span class="tag o">${j.cats.length} ${j.cats.length>1?'divisiones':'división'}</span>${up?'<span class="tag b">◷ Próxima jornada</span>':'<span class="tag">Disputada</span>'}</div>`;
  const pls=jPlaces(j,j.cats),locs=[...(j.venue?[{name:j.venue,town:1}]:[]),...pls];if(locSel>=locs.length)locSel=0;const L=locs[locSel],Q=L?(L.addr||mapQ(L.name,L.town?'':j.venue)):'';
  if(L)h+=`<div class="locs" role="group" aria-label="Ubicación">${locs.map((x,i)=>`<button class="${i===locSel?'on':''}" aria-pressed="${i===locSel}" data-loc="${i}">${x.town?'📍 ':''}${esc(x.name)}</button>`).join('')}</div><div class="mp" aria-hidden="true"><i style="top:30%;transform:rotate(-14deg)"></i><i style="top:62%;transform:rotate(8deg)"></i><i style="top:40%;transform:rotate(72deg)"></i><em>${esc(L.name)}</em></div><div class="row w" style="margin-top:12px"><a class="lnk" href="${gmaps(Q)}" target="_blank" rel="noopener">Google Maps ↗</a><a class="lnk" href="${amaps(Q)}" target="_blank" rel="noopener">Apple Maps ↗</a></div>`;
