@@ -155,7 +155,7 @@ textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;backg
 .phd{display:flex;align-items:center;gap:6px;margin:14px 0 2px;padding:8px 12px;border-radius:10px;background:var(--tint);color:var(--g);font-weight:700;font-size:15px;text-decoration:none}.phd span{margin-left:auto}
 .psec+.psec{margin-top:6px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.hb{display:flex;gap:6px;margin-left:auto}.hb .pill{padding:0 10px;min-width:44px}
+.hb{display:flex;gap:6px;margin-left:auto}.hb .pill{padding:0 10px;min-width:44px;font-size:20px}.hb .pill.on{border-color:var(--g);color:var(--g);box-shadow:0 0 0 2px var(--g) inset}
 .spn{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .spt{display:flex;align-items:center;justify-content:center;height:84px;padding:10px;border-radius:14px;background:#fff;border:1px solid var(--line);text-decoration:none}
 .spt img{max-width:100%;max-height:64px;object-fit:contain}
@@ -173,7 +173,7 @@ textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;backg
  <header class="hd">
   <img class="lgi" src="logo.png" alt="" width="44" height="44">
   <div class="bt"><b>LFI</b><small>Fútbol para todos</small></div>
-  <div class="hb"><button class="pill" id="lang" aria-label="Idioma">VAL</button><button class="pill" id="bell" aria-label="Notificaciones">🔔</button><button class="pill" id="theme" aria-label="Tema">☾</button></div>
+  <div class="hb"><button class="pill" id="theme" aria-label="Tema">☾</button><button class="pill" id="gear" aria-label="Ajustes">⚙</button></div>
  </header>
  <div id="demo"></div>
  <div class="sels"><select id="selS" aria-label="Temporada"></select><select id="selC" aria-label="Competición"></select></div>
@@ -259,7 +259,7 @@ function matchHTML(c,j,g,m){
 }
 const jName=j=>j.title||('Jornada '+j.n);
 const jCard=(j,cs)=>{const d=j.date?D(j.date):null;return `<a class="jc" href="#jornada-${esc(j.id)}"><span class="dt">${d?`<b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(lang==='va'?'ca-ES':'es-ES',{month:'short'}).replace('.','').toUpperCase())}</span>`:'<b>?</b><span>FECHA</span>'}</span><span class="ji"><b>${esc(jName(j))}${j.venue?' en '+esc(j.venue):''}</b><span>${esc(j.addr||j.venue||'Sede por confirmar')}</span><span>${esc(catsTxt(cs||j.cats))}</span></span><span class="chev" aria-hidden="true">›</span></a>`};
-const footer=()=>vSponsors()+`<p style="margin-top:20px"><a class="lnk" href="#equipos">Ver todos los equipos de la liga →</a></p><p class="foot">${curCats().some(c=>c.demo)?'Prototipo LFI · Datos de ejemplo, no oficiales.':'Liga de Fútbol Inclusivo'}</p>${user&&!Object.keys(cats).length?'<p><button class="ob s" id="seed">Cargar datos iniciales de la liga</button></p>':''}<div class="ft"><button id="orgb" class="${edit?'on':''}" aria-pressed="${edit}">${!user?'Acceso organizador':edit?'Organizador: activado':'Modo organizador'}</button>${user?'<button id="logout">Cerrar sesión</button>':''}<button id="favb">${teams[fav]?'Cambiar mi equipo':'Elegir mi equipo'}</button></div>`;
+const footer=()=>vSponsors()+`<p style="margin-top:20px"><a class="lnk" href="#equipos">Ver todos los equipos de la liga →</a></p><p class="foot">${curCats().some(c=>c.demo)?'Prototipo LFI · Datos de ejemplo, no oficiales.':'Liga de Fútbol Inclusivo'}</p>${user&&!Object.keys(cats).length?'<p><button class="ob s" id="seed">Cargar datos iniciales de la liga</button></p>':''}`;
 
 function vInicio(){
  const js=compJornadas(),nx=js.find(j=>(j.date||'9999')>=today)||js[js.length-1];const f=favParts();
@@ -363,11 +363,9 @@ function render(){
 }
 
 function bind(r){
- $('#orgb').onclick=()=>{if(!user)return loginDlg();edit=!edit;render();toast(edit?'Modo organizador activado':'Modo organizador desactivado')};
+ $('#gear').classList.toggle('on',edit);
  $('#seed')&&($('#seed').onclick=seedData);
  $('#spMan')&&($('#spMan').onclick=spDlg);$('#ntNew')&&($('#ntNew').onclick=ntDlg);$$('[data-ntd]').forEach(b=>b.onclick=()=>confirmDel('Se borrará el aviso.',()=>saveMeta({notices:(meta.notices||[]).filter(n=>n.id!==b.dataset.ntd)})));
- $('#logout')&&($('#logout').onclick=()=>firebase.auth().signOut().then(()=>toast('Sesión cerrada')));
- $('#favb').onclick=()=>{location.hash='equipos'};
  $$('[data-pick]').forEach(b=>b.onclick=()=>{fav=fav===b.dataset.pick&&location.hash.startsWith('#club-')?'':b.dataset.pick;ls.set('lfi-fav2',fav);if(location.hash==='#equipos')location.hash='equipo';else render();toast(fav?'Ahora sigues a '+teams[fav].name:'Has dejado de seguir al equipo')});
  $('#tq')&&($('#tq').oninput=e=>{const q=e.target.value.trim().toLowerCase();$$('.tc').forEach(x=>x.hidden=!x.dataset.s.includes(q))});
  $('#newT')&&($('#newT').onclick=()=>teamDlg(null));
@@ -524,12 +522,12 @@ const VA={'Fútbol para todos':'Futbol per a tots','Inicio':'Inici','Calendario'
 'Inicio, goles y final de los partidos':'Inici, gols i final dels partits','Guardar':'Guardar','Cancelar':'Cancel·lar','Notificaciones activadas':'Notificacions activades','Notificaciones desactivadas':'Notificacions desactivades',
 'Tu navegador no permite notificaciones.':'El teu navegador no permet notificacions.','Has bloqueado las notificaciones. Actívalas en los ajustes del navegador.':'Has bloquejat les notificacions. Activa-les en els ajustos del navegador.',
 'Llegan mientras la app está abierta o en segundo plano. En iPhone, primero añade la app a la pantalla de inicio (Compartir › Añadir a pantalla de inicio).':'Arriben mentre l\'app està oberta o en segon pla. En iPhone, primer afig l\'app a la pantalla d\'inici (Compartir › Afegir a pantalla d\'inici).',
-'Si no has elegido equipo, recibirás los de todos los partidos.':'Si no has triat equip, rebràs els de tots els partits.','Aviso de la LFI':'Avís de la LFI','¡Empieza el partido!':'Comença el partit!','¡Gol!':'Gol!','Final del partido':'Final del partit','Cambiar mi equipo':'Canviar el meu equip','Acceso organizador':'Accés organitzador'};
+'Si no has elegido equipo, recibirás los de todos los partidos.':'Si no has triat equip, rebràs els de tots els partits.','Aviso de la LFI':'Avís de la LFI','¡Empieza el partido!':'Comença el partit!','¡Gol!':'Gol!','Final del partido':'Final del partit','Cambiar mi equipo':'Canviar el meu equip','Ajustes':'Ajustos','Cuenta':'Compte','Idioma':'Idioma','Cerrar':'Tancar','Activadas':'Activades','Desactivadas':'Desactivades','Configurar notificaciones':'Configurar notificacions','Solo para quien publica resultados. El público no necesita cuenta.':'Només per a qui publica resultats. El públic no necessita compte.','Acceso organizador':'Accés organitzador'};
 const VA_K=Object.keys(VA).sort((a,b)=>b.length-a.length);
 const tx=t=>{if(lang!=='va'||!t)return t;const k=t.trim();if(VA[k])return t.replace(k,VA[k]);let o=t;for(const a of VA_K){if(a.length<4)continue;if(o.includes(a))o=o.split(a).join(VA[a])}return o};
 function trDom(root){if(lang!=='va'||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement?.closest('[data-nt],script,style,textarea')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while(n=w.nextNode()){const v=tx(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}
  root.querySelectorAll('[placeholder],[aria-label]').forEach(e=>{['placeholder','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v)e.setAttribute(a,tx(v))})})}
-const setLang=l=>{lang=l;ls.set('lfi-lang',l);document.documentElement.lang=l==='va'?'ca':'es';$('#lang').textContent=l==='va'?'CAS':'VAL';$('#lang').setAttribute('aria-label',l==='va'?'Canviar a castellà':'Cambiar a valenciano')};
+const setLang=l=>{lang=l;ls.set('lfi-lang',l);document.documentElement.lang=l==='va'?'ca':'es'};
 
 // --- patrocinadores
 const DEF_SP=[{id:'union',name:'Proyecto Unión Deporte e Inclusión',logo:'sponsors/union.png'},{id:'nadal',name:'Trofeos Nadal',logo:'sponsors/nadal.png'}];
@@ -568,7 +566,16 @@ function bellDlg(){const p=np(),sup='Notification' in window;
  fd=>{const n={on:!!fd.get('on'),scope:fd.get('scope')||'fav',notices:!!fd.get('nt')};ls.set('lfi-notif',JSON.stringify(n));
   if(n.on&&sup){if(Notification.permission==='denied'){toast('Has bloqueado las notificaciones. Actívalas en los ajustes del navegador.');return}
    Notification.requestPermission().then(r=>{toast(r==='granted'?'Notificaciones activadas':'Has bloqueado las notificaciones. Actívalas en los ajustes del navegador.');updBell()})}else{toast('Notificaciones desactivadas');updBell()}})}
-const updBell=()=>{const p=np(),on=p.on&&'Notification' in window&&Notification.permission==='granted';$('#bell').textContent=on?'🔔':'🔕'};
+const notifOn=()=>{const p=np();return p.on&&'Notification' in window&&Notification.permission==='granted'};const updBell=()=>{};
+function setDlg(){const nOn=notifOn();
+ openDlg(`<h3>Ajustes</h3><fieldset><legend>Cuenta</legend>${user?`<p class="sub" style="margin:0" data-nt>${esc(user.email||'')}</p><label class="ck"><input type="checkbox" id="stEdit" ${edit?'checked':''}> Modo organizador</label><button type="button" class="gb" id="stOut">Cerrar sesión</button>`:'<p class="sub" style="margin:0">Solo para quien publica resultados. El público no necesita cuenta.</p><button type="button" class="ob" id="stIn">Acceso organizador</button>'}</fieldset>
+ <fieldset><legend>Idioma</legend><label class="ck"><input type="radio" name="lg" value="es" ${lang!=='va'?'checked':''}> Castellano</label><label class="ck"><input type="radio" name="lg" value="va" ${lang==='va'?'checked':''}> Valencià</label></fieldset>
+ <fieldset><legend>Notificaciones</legend><p class="sub" style="margin:0">${nOn?'Activadas':'Desactivadas'}</p><button type="button" class="ob" id="stN">Configurar notificaciones</button></fieldset><div class="row"><span class="sp"></span><button class="gb" value="x" formnovalidate>Cerrar</button></div>`,()=>{},
+ f=>{f.querySelector('#stIn')&&(f.querySelector('#stIn').onclick=()=>{$('#dlg').close();loginDlg()});
+  f.querySelector('#stOut')&&(f.querySelector('#stOut').onclick=()=>{$('#dlg').close();firebase.auth().signOut().then(()=>toast('Sesión cerrada'))});
+  f.querySelector('#stEdit')&&(f.querySelector('#stEdit').onchange=e=>{edit=e.target.checked;render();toast(edit?'Modo organizador activado':'Modo organizador desactivado')});
+  f.querySelectorAll('[name=lg]').forEach(r=>r.onchange=()=>{setLang(r.value);location.reload()});
+  f.querySelector('#stN').onclick=()=>bellDlg()})}
 let prevM=null,prevN=null;
 function diffMatches(){const cur={};Object.values(cats).forEach(c=>(c.jornadas||[]).forEach(j=>(j.groups||[]).forEach(g=>(g.matches||[]).forEach(m=>{cur[c.id+'|'+j.id+'|'+m.id]={c,j,m,st:mStatus(m),hs:+m.hs||0,as:+m.as||0}}))));
  const old=prevM;prevM=cur;if(!old||edit)return;const p=np(),f=teams[fav]?fav:'';
@@ -584,7 +591,7 @@ function diffNotices(){const ids=new Set((meta.notices||[]).map(n=>n.id)),old=pr
 const setTheme=t=>{if(t)document.documentElement.dataset.theme=t;const dark=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;$('#theme').textContent=dark?'☀':'☾';$('#theme').dataset.dark=dark?1:''};
 setTheme(ls.get('lfi-theme',''));
 $('#theme').onclick=()=>{const dark=!!$('#theme').dataset.dark;const t=dark?'light':'dark';ls.set('lfi-theme',t);setTheme(t)};
-$('#lang').onclick=()=>{setLang(lang==='va'?'es':'va');location.reload()};setLang(lang);$('#bell').onclick=bellDlg;updBell();
+setLang(lang);$('#gear').onclick=setDlg;
 $('#selS').onchange=e=>{season=e.target.value;ls.set('lfi-s',season);comp='';render()};
 $('#selC').onchange=e=>{comp=e.target.value;ls.set('lfi-c',comp);render()};
 addEventListener('hashchange',()=>{jCat='';locSel=0;render();scrollTo(0,0)});
