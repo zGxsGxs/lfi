@@ -9,5 +9,17 @@ service cloud.firestore {
     match /cats/{id}  { allow read: if true; allow write: if esOrganizador(); }
     match /teams/{id} { allow read: if true; allow write: if esOrganizador(); }
     match /meta/{id}  { allow read: if true; allow write: if esOrganizador(); }
+    // Estadísticas anónimas de patrocinadores de jornada: el público solo puede sumar 1.
+    function sumaUno(c) {
+      return !(c in request.resource.data)
+        || request.resource.data[c] == (resource == null || !(c in resource.data) ? 0 : resource.data[c]) + 1
+        || (resource != null && c in resource.data && request.resource.data[c] == resource.data[c]);
+    }
+    match /adstats/{id} {
+      allow read: if esOrganizador();
+      allow create, update: if request.resource.data.keys().hasOnly(['views','uniq','clicks','days'])
+        && sumaUno('views') && sumaUno('uniq') && sumaUno('clicks');
+      allow delete: if esOrganizador();
+    }
   }
 }
