@@ -208,6 +208,8 @@ button.m{cursor:pointer;color:inherit;font:inherit}
 [hidden]{display:none!important}
 .pr .pb{width:auto;flex:none;min-height:44px;padding:0 16px}.pr .gb{flex:none;min-height:44px;width:44px;padding:0}.pr>.sp{min-width:0}.pr>.sp b{display:block;line-height:1.3}
 .dzp{white-space:nowrap;font-size:17px}.dzm{width:44px!important}.dzl .row>button{white-space:nowrap;padding:0 8px}.dzt{min-height:84px;align-content:start}.dzg{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important}
+.lvi{display:block;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:0;color:inherit;font:inherit;text-align:inherit;cursor:pointer;border-radius:12px;transition:background-color .15s}.lvi:last-child{border-bottom:0}.lvi .m{border-bottom:0}.lvi:active{background:var(--tint)}
+.um.lvi{padding:14px 4px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -318,7 +320,7 @@ function vInicio(){
  if(edit)h+=`<button class="pb pgo" id="pnGo">⚡ Panel de partido: marcador en directo</button>`;
  h+=vNotices();
  const live=curCats().flatMap(c=>(c.jornadas||[]).flatMap(j=>(j.groups||[]).flatMap(g=>(g.matches||[]).filter(isLive).map(m=>({c,j,g,m})))));
- if(live.length)h+=`<h2 class="sec"><i class="dot"></i> En juego ahora</h2><div class="card" style="padding:4px 14px">${live.map(({c,j,g,m})=>`<a href="#jornada-${esc(j.id)}" style="text-decoration:none;display:block" data-comp="${esc(c.season+'|'+c.comp+'|'+c.id)}">${(()=>{const e0=edit;edit=false;plainM=true;const r=matchHTML(c,j,g,m);edit=e0;plainM=false;return r})()}<p class="mm" style="margin:-6px 0 8px">${esc(divShort(c.name))} Div. · ${esc(g.name)}</p></a>`).join('')}</div>`;
+ if(live.length)h+=`<h2 class="sec"><i class="dot"></i> En juego ahora</h2><div class="card" style="padding:4px 14px">${live.map(({c,j,g,m})=>`<button class="lvi" data-mv="${esc(c.id)}|${esc(j.id)}|${esc(g.id)}|${esc(m.id)}" aria-label="Ver partido">${(()=>{const e0=edit;edit=false;plainM=true;const r=matchHTML(c,j,g,m);edit=e0;plainM=false;return r})()}<p class="mm" style="margin:-6px 0 8px">${esc(divShort(c.name))} Div.${mPlace(m,g)?' · '+esc(mPlace(m,g)):''}${m.field?' · '+esc(m.field):''}</p></button>`).join('')}</div>`;
  h+=`<h2 class="sec">Mi equipo</h2>`;
  if(f){const tm=teamMatches(f.t.id),nm=tm.find(x=>isLive(x.m))||tm.find(x=>!played(x.m));
   h+=`<div class="card"><div class="row">${badge(null,f.t.id)}<b class="sp">${esc(f.t.name)}</b>${f.c?`<span class="tag">${esc(divShort(f.c.name))} Div.</span>`:''}</div>${nm?(()=>{const{c,j,g,m}=nm,pl=[mPlace(m,g),m.field].filter(Boolean).join(' · '),e0=edit;edit=false;const mh=matchHTML(c,j,g,m);edit=e0;
@@ -397,7 +399,7 @@ function vClub(id,mine){
  if(dn.length)h+=`<h2 class="sec">Resultados</h2><div class="card" style="padding:2px 16px">${mList(dn.slice(0,20),id)}</div>`;
  return h;
 }
-function mList(l,id){return l.map(({c,j,g,m})=>`<a class="um" style="display:block;text-decoration:none" href="#jornada-${esc(j.id)}" data-comp="${esc(c.season+'|'+c.comp+'|'+c.id)}"><div class="row"><span class="sp">${esc(longD(j.date))}${j.venue?' · '+esc(j.venue):''}</span></div><div class="row" style="margin-top:4px"><span class="sp">${esc([m.time,mPlace(m,g),m.field,divShort(c.name)+' Div.'].filter(Boolean).join(' · '))}</span>${isLive(m)?`<span class="tag lv"><i class="dot"></i>${esc(m.hs??0)} - ${esc(m.as??0)}</span>`:played(m)?`<span class="tag">${esc(m.hs)} - ${esc(m.as)}</span>`:'<span class="tag b">◷ Pendiente</span>'}</div><div class="vs">${badge(c,m.home)}<span>${esc(team(c,m.home).name)}</span> <span style="color:var(--mut)">vs</span> ${badge(c,m.away)}<span>${esc(team(c,m.away).name)}</span></div></a>`).join('')}
+function mList(l,id){return l.map(({c,j,g,m})=>`<button class="um lvi" data-mv="${esc(c.id)}|${esc(j.id)}|${esc(g.id)}|${esc(m.id)}" aria-label="Ver partido"><div class="row"><span class="sp">${esc(longD(j.date))}${j.venue?' · '+esc(j.venue):''}</span></div><div class="row" style="margin-top:4px"><span class="sp">${esc([m.time,mPlace(m,g),m.field,divShort(c.name)+' Div.'].filter(Boolean).join(' · '))}</span>${isLive(m)?`<span class="tag lv"><i class="dot"></i>${esc(m.hs??0)} - ${esc(m.as??0)}</span>`:played(m)?`<span class="tag">${esc(m.hs)} - ${esc(m.as)}</span>`:'<span class="tag b">◷ Pendiente</span>'}</div><div class="vs">${badge(c,m.home)}<span>${esc(team(c,m.home).name)}</span> <span style="color:var(--mut)">vs</span> ${badge(c,m.away)}<span>${esc(team(c,m.away).name)}</span></div></button>`).join('')}
 
 function route(){const h=location.hash.slice(1)||'inicio';
  if(h.startsWith('jornada-'))return{r:'calendario',j:h.slice(8)};
@@ -633,12 +635,12 @@ function speak(t){if(!('speechSynthesis' in window)){toast('Tu navegador no pued
 function mSheet(k){const x=findM(k);if(!x)return;const{c,j,g,m}=x,pl=[mPlace(m,g),m.field].filter(Boolean).join(' · ');
  openDlg(`<h3>${esc(team(c,m.home).name)} – ${esc(team(c,m.away).name)}</h3><p class="sub" style="margin:-8px 0 0">${esc(c.name)} · ${esc(jName(j))}</p>
  <div class="card shc" style="padding:4px 14px">${(()=>{const e0=edit;edit=false;plainM=true;const r=matchHTML(c,j,g,m);edit=e0;plainM=false;return r})()}<p class="tap">Toca un equipo para ver su ficha</p></div>
- <p class="sub" style="margin:0">📅 ${esc(longD(j.date))}${m.time?' · '+esc(m.time)+(m.end?'–'+esc(m.end):''):''}${pl?`<br>📍 ${esc(pl)}${j.venue?', '+esc(j.venue):''}`:''}</p>
+ <p class="sub" style="margin:0">📅 ${esc(longD(j.date))}${m.time?' · '+esc(m.time)+(m.end?'–'+esc(m.end):''):''}${pl?`<br>📍 ${esc(pl)}${j.venue?', '+esc(j.venue):''}`:''}</p><a class="lnk" id="shJg" href="#jornada-${esc(j.id)}" style="justify-self:start">Ver jornada →</a>
  ${vH2H(x)}
  <div class="shi"><button type="button" id="shS" aria-label="Compartir"><i><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></i><span>Compartir</span></button><button type="button" id="shI" aria-label="Descargar imagen"><i><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></i><span>Imagen</span></button><button type="button" id="shC" aria-label="Añadir al calendario"><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></i><span>Calendario</span></button></div>
  <div class="row"><span class="sp"></span><button class="gb" value="x" formnovalidate>Cerrar</button></div>`,()=>{},
  f=>{const tns=f.querySelectorAll('.card .tn');[m.home,m.away].forEach((id,i)=>{const e=tns[i];if(!e)return;e.classList.add('tlk');e.setAttribute('role','link');e.tabIndex=0;e.setAttribute('aria-label',tx('Ver ficha de')+' '+team(c,id).name);const go=()=>{$('#dlg').close();location.hash='club-'+id};e.onclick=go;e.onkeydown=ev=>{if(ev.key==='Enter')go()}});
-  f.querySelector('#shS').onclick=()=>shareM(x);f.querySelector('#shI').onclick=async()=>dlFile('lfi-partido.png',await mImage(x));
+  f.querySelector('#shJg').onclick=()=>{season=c.season;comp=c.comp;jCat=c.id;$('#dlg').close()};f.querySelector('#shS').onclick=()=>shareM(x);f.querySelector('#shI').onclick=async()=>dlFile('lfi-partido.png',await mImage(x));
   f.querySelector('#shC').onclick=()=>calDlg([x],'lfi-partido.ics')})}
 function calDlg(list,fname){const x=list[0],one=list.length===1,blob=()=>new Blob([icsFor(list)],{type:'text/calendar'}),file=()=>new File([blob()],fname,{type:'text/calendar'});
  const canSh=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[file()]})}catch(e){return false}})());
