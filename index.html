@@ -194,6 +194,7 @@ button.m{cursor:pointer;color:inherit;font:inherit}
 .h2{display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:var(--tint)}.h2 h4{margin:0;font-size:15px}.h2b{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center}.h2b b{display:block;font-size:24px;color:var(--g)}.h2b span{font-size:12px;color:var(--mut)}
 .h2r{display:flex;gap:10px;font-size:14px;padding-top:6px;border-top:1px solid var(--line)}.h2r>span:first-child{color:var(--mut);white-space:nowrap}
 .chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700}.chip.on{background:var(--g);border-color:var(--g);color:light-dark(#fff,#06213f)}
+.shc .m{border-bottom:0}.shc .tap{margin:0;padding:12px 0;border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--mut)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -615,7 +616,7 @@ async function shareM(x){const text=mText(x);try{const b=await mImage(x),file=ne
 function speak(t){if(!('speechSynthesis' in window)){toast('Tu navegador no puede leer en voz alta');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[⚽📅📍🔴]/gu,'').replace(/ - (\d)/g,' a $1').replace(/(\d) - /g,'$1 a ').replace(/\bvs\b/g,lang==='va'?'contra':'contra'));u.lang=lang==='va'?'ca-ES':'es-ES';u.rate=+ls.get('lfi-rate','1');const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.lang.toLowerCase().startsWith(lang==='va'?'ca':'es'));if(v)u.voice=v;speechSynthesis.speak(u)}
 function mSheet(k){const x=findM(k);if(!x)return;const{c,j,g,m}=x,pl=[mPlace(m,g),m.field].filter(Boolean).join(' · ');
  openDlg(`<h3>${esc(team(c,m.home).name)} – ${esc(team(c,m.away).name)}</h3><p class="sub" style="margin:-8px 0 0">${esc(c.name)} · ${esc(jName(j))}</p>
- <div class="card" style="padding:4px 14px">${(()=>{const e0=edit;edit=false;plainM=true;const r=matchHTML(c,j,g,m);edit=e0;plainM=false;return r})()}<p class="mm" style="text-align:center;margin:-4px 0 10px;font-size:13px">Toca un equipo para ver su ficha</p></div>
+ <div class="card shc" style="padding:4px 14px">${(()=>{const e0=edit;edit=false;plainM=true;const r=matchHTML(c,j,g,m);edit=e0;plainM=false;return r})()}<p class="tap">Toca un equipo para ver su ficha</p></div>
  <p class="sub" style="margin:0">📅 ${esc(longD(j.date))}${m.time?' · '+esc(m.time)+(m.end?'–'+esc(m.end):''):''}${pl?`<br>📍 ${esc(pl)}${j.venue?', '+esc(j.venue):''}`:''}</p>
  ${vH2H(x)}
  <div class="shi"><button type="button" id="shS" aria-label="Compartir"><i><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></i><span>Compartir</span></button><button type="button" id="shI" aria-label="Descargar imagen"><i><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></i><span>Imagen</span></button><button type="button" id="shC" aria-label="Añadir al calendario"><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></i><span>Calendario</span></button></div>
