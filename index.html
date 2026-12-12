@@ -389,7 +389,7 @@ function bind(r){
 // --- dialogs
 function openDlg(html,onSubmit,after){
  const d=$('#dlg'),f=$('#df');f.innerHTML=html;
- f.onsubmit=ev=>{ev.preventDefault();const a=ev.submitter?.value;if(a==='x'){d.close();return}if(onSubmit(new FormData(f),a)!==false)d.close()};
+ const tok=f.dataset.tok=Math.random();f.onsubmit=ev=>{ev.preventDefault();const a=ev.submitter?.value;if(a==='x'){d.close();return}if(onSubmit(new FormData(f),a)!==false&&f.dataset.tok==tok)d.close()};
  after?.(f);d.showModal();
 }
 const btns=(ok='Guardar',del)=>`<button class="pb" value="ok">${ok}</button><div class="row">${del?'<button class="gb db" value="del" formnovalidate>Borrar</button>':''}<span class="sp"></span><button class="gb" value="x" formnovalidate>Cancelar</button></div>`;
