@@ -271,8 +271,8 @@ dialog .lck{opacity:.55;cursor:not-allowed;pointer-events:none}
 .dgrid{display:grid;gap:6px}.dgrid .chip{padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .isteps summary{cursor:pointer;color:var(--g);font-weight:700;text-align:center;list-style:none}.isteps summary::-webkit-details-marker{display:none}.isteps[open] summary{margin-bottom:10px}
 
-/* ===== Tablet y escritorio ===== */
-@media (min-width:768px){
+/* ===== Horizontal, tablet y escritorio ===== */
+@media (min-width:768px),(orientation:landscape) and (min-width:560px){
  body{background:var(--bg)}
  .ph{max-width:none;display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;padding-bottom:0;min-height:100dvh}
  .hd{grid-column:1/-1;grid-row:1;padding-left:24px;padding-right:24px}
@@ -302,6 +302,23 @@ dialog .lck{opacity:.55;cursor:not-allowed;pointer-events:none}
  .sels,main{max-width:1120px}
  /* Inicio en dos columnas en pantallas grandes */
  .wide2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 32px;align-items:start}
+}
+
+/* Móvil en horizontal: poca altura, menú lateral compacto con iconos */
+@media (orientation:landscape) and (max-height:560px){
+ .ph{grid-template-columns:92px minmax(0,1fr)}
+ .hd{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px;padding-left:max(16px,env(safe-area-inset-left))}
+ .hd .lgi{width:36px;height:36px}.bt b{font-size:17px}.bt small{display:none}.hb .pill{min-height:38px}
+ .bn{top:51px;height:calc(100dvh - 51px);padding:8px 6px calc(8px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));gap:2px}
+ .bn a{flex-direction:column;justify-content:center;gap:2px;padding:8px 2px;font-size:11px;text-align:center}
+ .jbar{top:51px}
+ .sels,main{padding-left:20px;padding-right:max(20px,env(safe-area-inset-right))}
+ .sels{padding-top:10px}main{padding-top:12px}
+ .tt{font-size:26px}
+ .hero{padding:16px 18px}.hero h2{font-size:22px}
+ dialog{max-height:94dvh;max-width:640px}
+ .dl{gap:10px;padding:14px 18px}
+ .undob{bottom:14px}.toast{bottom:20px}.ttsb{bottom:14px;right:14px;width:48px;height:48px}
 }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
