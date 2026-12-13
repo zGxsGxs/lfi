@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="20261213145440">
+<meta name="lfi-build" content="20261213222431">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -992,7 +992,7 @@ function showAd(next){const j=curJ(),l=j?adsFor(j.id):[];if(!l.length||$('#dlg')
  ${a.url?`<a class="pb" id="adGo" href="${esc(a.url)}" target="_blank" rel="noopener sponsored" style="display:flex;align-items:center;justify-content:center;text-decoration:none">${esc(a.cta||'Ver oferta')}</a>`:''}<button class="gb" value="x" formnovalidate>Cerrar</button>`,()=>{},
  f=>{adHit(a.id,'view');f.querySelector('#adGo')&&(f.querySelector('#adGo').onclick=()=>adHit(a.id,'click'))});
  if(next)$('#dlg').addEventListener('close',()=>setTimeout(next,350),{once:true});return true}
-function startPopups(){let done=false;const go=()=>{if(done)return;done=true;devIntro(()=>showAd(()=>a11yIntro(notifIntro)))};const w=()=>metaReady?go():setTimeout(w,200);setTimeout(w,700);setTimeout(go,5000)}
+function startPopups(){let done=false;const go=()=>{if(done)return;done=true;showAd(()=>a11yIntro(notifIntro))};const w=()=>metaReady?go():setTimeout(w,200);setTimeout(w,700);setTimeout(go,5000)}
 function adsDlg(){const js=compJornadas(),l=Object.values(ads).sort((x,y)=>(x.jid||'').localeCompare(y.jid||''));
  const jn=id=>{const j=js.find(x=>x.id===id);return j?`${jName(j)} · ${fmtShort(j.date)}`:'Jornada no encontrada'};
  openDlg(`<h3>Patrocinadores de la jornada</h3><p class="sub" style="margin:-8px 0 0">Salen en una ventana al abrir la app mientras su jornada es la próxima (hasta el mismo día). Si hay varios en una jornada, se van turnando.</p>
@@ -1145,7 +1145,7 @@ function setDlg(){const nOn=notifOn();
   f.querySelector('#stOut')&&(f.querySelector('#stOut').onclick=()=>{$('#dlg').close();firebase.auth().signOut().then(()=>toast('Sesión cerrada'))});
   f.querySelector('#stEdit')&&(f.querySelector('#stEdit').onchange=e=>{edit=e.target.checked;ls.set('lfi-edit',edit?'1':'0');render();toast(edit?'Modo organizador activado':'Modo organizador desactivado')});
   f.querySelectorAll('[name=lg]').forEach(r=>r.onchange=()=>{setLang(r.value);location.reload()});
-  f.querySelector('#stN').onclick=()=>bellDlg();f.querySelector('#stA').onclick=()=>a11yDlg();f.querySelector('#stI')&&(f.querySelector('#stI').onclick=()=>installDlg());f.querySelector('#stPriv').onclick=()=>$('#dlg').close();f.querySelector('#stSt')&&(f.querySelector('#stSt').onclick=()=>{stData=null;$('#dlg').close()});f.querySelector('#stRs').onclick=()=>{['lfi-dev-hide2','lfi-a11y-hide2','lfi-nt-hide'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});$('#dlg').close();toast(tx('Los avisos volverán a salir al abrir la app'));setTimeout(()=>devIntro(()=>a11yIntro(notifIntro)),700)}})}
+  f.querySelector('#stN').onclick=()=>bellDlg();f.querySelector('#stA').onclick=()=>a11yDlg();f.querySelector('#stI')&&(f.querySelector('#stI').onclick=()=>installDlg());f.querySelector('#stPriv').onclick=()=>$('#dlg').close();f.querySelector('#stSt')&&(f.querySelector('#stSt').onclick=()=>{stData=null;$('#dlg').close()});f.querySelector('#stRs').onclick=()=>{['lfi-dev-hide2','lfi-a11y-hide2','lfi-nt-hide'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});$('#dlg').close();toast(tx('Los avisos volverán a salir al abrir la app'));setTimeout(()=>a11yIntro(notifIntro),700)}})}
 let prevM=null,prevN=null;
 function diffMatches(){const cur={};Object.values(cats).forEach(c=>(c.jornadas||[]).forEach(j=>(j.groups||[]).forEach(g=>(g.matches||[]).forEach(m=>{cur[c.id+'|'+j.id+'|'+m.id]={c,j,m,st:mStatus(m),hs:+m.hs||0,as:+m.as||0}}))));
  const old=prevM;prevM=cur;if(!old||edit)return;const p=np(),f=teams[fav]?fav:'';
