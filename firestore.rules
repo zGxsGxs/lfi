@@ -21,5 +21,19 @@ service cloud.firestore {
         && sumaUno('views') && sumaUno('uniq') && sumaUno('clicks');
       allow delete: if esOrganizador();
     }
+    // Estadísticas de uso anónimas por día: el público solo puede sumar (máx. 50 por envío).
+    function sube(c) {
+      return !(c in request.resource.data)
+        || (request.resource.data[c] is int
+            && request.resource.data[c] >= (resource == null || !(c in resource.data) ? 0 : resource.data[c])
+            && request.resource.data[c] <= (resource == null || !(c in resource.data) ? 0 : resource.data[c]) + 50);
+    }
+    match /appstats/{dia} {
+      allow read, delete: if esOrganizador();
+      allow create, update: if dia.matches('^[0-9]{8}$')
+        && request.resource.data.keys().hasOnly(['v','u','n','s','i','and','ios','pc','va','acc','nt','pi','pl','pk','pe','pj','pt'])
+        && sube('v') && sube('u') && sube('n') && sube('s') && sube('i') && sube('and') && sube('ios') && sube('pc')
+        && sube('va') && sube('acc') && sube('nt') && sube('pi') && sube('pl') && sube('pk') && sube('pe') && sube('pj') && sube('pt');
+    }
   }
 }
