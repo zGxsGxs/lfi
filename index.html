@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="20261213110239">
+<meta name="lfi-build" content="20261213110705">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -304,7 +304,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Math.random().toString(36).slice(2,9);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const COLORS=['#1f4fbf','#b3262e','#0b5fb0','#7b3fb5','#d9771b','#127a86','#333d47','#b8237a'];
-let locOpen=false,plainM=false,meta={},lang=ls.get('lfi-lang','es'),cats={},teams={},db=null,user=null,edit=false,locSel=0,season=ls.get('lfi-s',''),comp=ls.get('lfi-c',''),selCat=ls.get('lfi-cat',''),tab='jornadas',jCat='',fav=ls.get('lfi-fav2','');
+let locOpen=false,plainM=false,meta={},lang=ls.get('lfi-lang','es'),cats={},teams={},db=null,user=null,edit=false,locSel=0,season=ls.get('lfi-s',''),comp=ls.get('lfi-c',''),selCat=ls.get('lfi-cat',''),tab='tabla',jCat='',fav=ls.get('lfi-fav2','');
 const toast=t=>{const e=$('#toast');e.textContent=tx(t);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
 const D=d=>new Date(d+'T12:00');
 const today=(()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`})();
