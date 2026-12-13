@@ -267,6 +267,7 @@ html[data-rm] .dtap,html[data-rm] .dhome b img{animation:none;opacity:1;transfor
 @media (prefers-reduced-motion:reduce){.dsc,.ddots i{animation-timing-function:steps(1,end)}.dtap,.dhome b img{animation:none;opacity:1;transform:none}}
 dialog .lck{opacity:.55;cursor:not-allowed;pointer-events:none}
 .clk{font-variant-numeric:tabular-nums}.dzmid{display:grid;justify-items:center;gap:4px}.dzclk{text-align:center;margin:-4px 0 8px;font-size:26px;font-weight:800;color:#d93025;font-variant-numeric:tabular-nums;white-space:nowrap}.dzclk .pz{color:var(--mut)}.dzcb{width:100%;margin-top:12px}
+.cseg{margin:16px 0 10px}.cdiv{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.cdiv::-webkit-scrollbar{display:none}.cdiv .chip{flex:none;white-space:nowrap}
 .isteps summary{cursor:pointer;color:var(--g);font-weight:700;text-align:center;list-style:none}.isteps summary::-webkit-details-marker{display:none}.isteps[open] summary{margin-bottom:10px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -396,14 +397,16 @@ function vCal(){
 }
 function vCats(){
  const cs=curCats();if(!cs.find(c=>c.id===selCat))selCat=cs[0]?.id||'';const c=cats[selCat];
- let h=`<div class="ey">Competición · ${esc(comp)}</div><h1 class="tt">Categorías</h1><p class="sub">Elige la división que quieres consultar.</p>`;
- h+=`<div class="cg">${cs.map(x=>{const[a,b]=divLabel(x.name);return `<button class="cb ${x.id===selCat?'on':''}" data-cat="${esc(x.id)}" aria-pressed="${x.id===selCat}"><b>${esc(a)}</b><span>${esc(b)}</span></button>`}).join('')}</div>`;
- if(edit)h+=`<div class="org"><button class="ob" id="newCat">+ Categoría</button>${c?'<button class="ob" id="editCat">Editar categoría</button>':''}<button class="ob" id="newSeason">Nueva temporada</button><button class="ob" id="delSeason" style="border-color:#c0392b;color:#c0392b">Borrar temporada ${esc(season)}</button></div>`;
- if(!c)return h+'<p class="empty">No hay categorías en esta competición.</p>';
- h+=`<h2 class="sec">${esc(c.name)}</h2><div class="seg" role="tablist">${[['jornadas','Jornadas'],['tabla','Clasificación general'],['equipos','Equipos']].map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
+ const seg=`<div class="seg cseg" role="tablist">${[['jornadas','Jornadas'],['tabla','Clasificación general'],['equipos','Equipos']].map(([k,l])=>`<button role="tab" aria-selected="${tab===k}" class="${tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>`;
+ let h=`<div class="ey">Competición · ${esc(comp)}</div><h1 class="tt">Categorías</h1>${seg}`;
+ h+=`<div class="cdiv" role="group" aria-label="División">${cs.map(x=>`<button class="chip ${x.id===selCat?'on':''}" data-cat="${esc(x.id)}" aria-pressed="${x.id===selCat}" aria-label="${esc(x.name)}">${esc(divShort(x.name))} Div.</button>`).join('')}</div>`;
+ const org=edit?`<div class="org" style="margin-top:24px"><button class="ob" id="newCat">+ Categoría</button>${c?'<button class="ob" id="editCat">Editar categoría</button>':''}<button class="ob" id="newSeason">Nueva temporada</button><button class="ob" id="delSeason" style="border-color:#c0392b;color:#c0392b">Borrar temporada ${esc(season)}</button></div>`:'';
+ if(!c)return h+'<p class="empty">No hay categorías en esta competición.</p>'+org;
+ h+=`<h2 class="sec" style="margin-top:18px">${esc(c.name)}</h2>`;
  if(tab==='jornadas'){const js=[...(c.jornadas||[])].sort((a,b)=>(a.date||'9').localeCompare(b.date||'9')||a.n-b.n);h+=js.length?js.map(j=>jCard(j,[c])).join(''):'<p class="empty">Sin jornadas todavía.</p>'}
  else if(tab==='tabla'){const f=favParts();h+=`<div class="card" style="padding:6px 10px">${tableHTML(c,table(c,tids(c),allM(c)),f?.c.id===c.id?f.t.id:'')}</div><p class="foot">Suma todas las jornadas y grupos. Victoria ${c.pts?.w??3}, empate ${c.pts?.d??1}, derrota ${c.pts?.l??0}.</p>`}
  else{const ids=tids(c).sort((a,b)=>tsort(team(c,a),team(c,b)));h+=(edit?`<div class="org"><button class="ob s" id="pickT">Elegir equipos de la liga</button></div>`:'')+`<div class="card" style="padding:4px 14px">${ids.length?ids.map(id=>`<a class="um row" style="padding:10px 0;text-decoration:none" href="#club-${esc(id)}">${badge(c,id)}<b class="sp">${esc(team(c,id).name)}</b><span class="chev">›</span></a>`).join(''):'<p class="empty">Sin equipos todavía.</p>'}</div>`}
+ h+=org;
  return h;
 }
 function vJornada(id){
