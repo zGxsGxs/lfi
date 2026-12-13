@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="20261213110705">
+<meta name="lfi-build" content="20261213111015">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -268,6 +268,7 @@ html[data-rm] .dtap,html[data-rm] .dhome b img{animation:none;opacity:1;transfor
 dialog .lck{opacity:.55;cursor:not-allowed;pointer-events:none}
 .clk{font-variant-numeric:tabular-nums}.dzmid{display:grid;justify-items:center;gap:4px}.dzclk{text-align:center;margin:-4px 0 8px;font-size:26px;font-weight:800;color:#d93025;font-variant-numeric:tabular-nums;white-space:nowrap}.dzclk .pz{color:var(--mut)}.dzcb{width:100%;margin-top:12px}
 .cseg{margin:16px 0 10px}.cdiv{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.cdiv::-webkit-scrollbar{display:none}.cdiv .chip{flex:none;white-space:nowrap}
+.dgrid{display:grid;gap:6px}.dgrid .chip{padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .isteps summary{cursor:pointer;color:var(--g);font-weight:700;text-align:center;list-style:none}.isteps summary::-webkit-details-marker{display:none}.isteps[open] summary{margin-bottom:10px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -760,7 +761,7 @@ function vH2H(x){const{c,m}=x,{l,r}=h2h(m.home,m.away,m),A=team(c,m.home),B=team
 function jSummary(j,cid0){const cs=j.cats;let cid=cs.some(c=>c.id===cid0)?cid0:cs[0].id;
  const rowsOf=c=>{const cj=(c.jornadas||[]).find(x=>x.id===j.id);return(cj?.groups||[]).flatMap(g=>(g.matches||[]).map(m=>({c,j:cj,g,m}))).sort((a,b)=>(a.m.time||'').localeCompare(b.m.time||''))};
  const stats=l=>{const p=l.filter(x=>played(x.m));return{n:l.length,p:p.length,goals:p.reduce((s,x)=>s+(+x.m.hs||0)+(+x.m.as||0),0),big:p.slice().sort((a,b)=>Math.abs(b.m.hs-b.m.as)-Math.abs(a.m.hs-a.m.as))[0]}};
- const body=()=>{const c=cats[cid],l=rowsOf(c),s=stats(l);return `<div class="row w">${cs.map(x=>`<button type="button" class="chip ${x.id===cid?'on':''}" data-sc="${esc(x.id)}">${esc(divShort(x.name))} Div.</button>`).join('')}</div>
+ const body=()=>{const c=cats[cid],l=rowsOf(c),s=stats(l);return `<div class="dgrid" style="grid-template-columns:repeat(${cs.length},minmax(0,1fr))">${cs.map(x=>`<button type="button" class="chip ${x.id===cid?'on':''}" data-sc="${esc(x.id)}">${esc(divShort(x.name))} Div.</button>`).join('')}</div>
   <div class="st" style="margin:0"><div><b>${s.p}/${s.n}</b><span>Jugados</span></div><div><b>${s.goals}</b><span>Goles</span></div><div><b>${s.p?(s.goals/s.p).toFixed(1):'–'}</b><span>Goles/partido</span></div></div>
   <div class="card" style="padding:2px 14px">${l.map(x=>{const e0=edit;edit=false;plainM=true;const r=matchHTML(x.c,x.j,x.g,x.m);edit=e0;plainM=false;return r}).join('')||'<p class="empty">Sin partidos.</p>'}</div>`};
  openDlg(`<h3>Resumen de la jornada</h3><p class="sub" style="margin:-8px 0 0">${esc(jName(j))}${j.venue?' · '+esc(j.venue):''} · ${esc(longD(j.date))}</p><div id="sumB" style="display:grid;gap:12px">${body()}</div>
