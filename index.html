@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="20261213145229">
+<meta name="lfi-build" content="20261213145440">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -821,13 +821,12 @@ function jSummary(j,cid0){const cs=j.cats;let cid=cs.some(c=>c.id===cid0)?cid0:c
   <div class="st" style="margin:0"><div><b>${s.p}/${s.n}</b><span>Jugados</span></div><div><b>${s.goals}</b><span>Goles</span></div><div><b>${s.p?(s.goals/s.p).toFixed(1):'–'}</b><span>Goles/partido</span></div></div>
   <div class="card" style="padding:2px 14px">${l.map(x=>{const e0=edit;edit=false;plainM=true;const r=matchHTML(x.c,x.j,x.g,x.m);edit=e0;plainM=false;return r}).join('')||'<p class="empty">Sin partidos.</p>'}</div>`};
  openDlg(`<h3>Resumen de la jornada</h3><p class="sub" style="margin:-8px 0 0">${esc(jName(j))}${j.venue?' · '+esc(j.venue):''} · ${esc(longD(j.date))}</p><div id="sumB" style="display:grid;gap:12px">${body()}</div>
- <div class="shi"><button type="button" id="suS"><i><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></i><span>Compartir</span></button><button type="button" id="suI"><i><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></i><span>Imagen</span></button><button type="button" id="suE"><i><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><span>Estadísticas</span></button><button type="button" id="suX"><i><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></i><span>Excel</span></button></div>
+ <div class="shi"><button type="button" id="suS"><i><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></i><span>Compartir</span></button><button type="button" id="suI"><i><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></i><span>Imagen</span></button><button type="button" id="suE"><i><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i><span>Estadísticas</span></button></div>
  <div class="row"><span class="sp"></span><button class="gb" value="x" formnovalidate>Cerrar</button></div>`,()=>{},
  f=>{const bindC=()=>f.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{cid=b.dataset.sc;f.querySelector('#sumB').innerHTML=body();trDom(f.querySelector('#sumB'));bindC()});bindC();
   const txt=()=>{const c=cats[cid],l=rowsOf(c);return [`🏆 ${tx('Resumen')} · ${jName(j)}${j.venue?' · '+j.venue:''}`,`${c.name} · ${longD(j.date)}`,'',...l.map(({c,m})=>`${played(m)?'✅':isLive(m)?'🔴':'◷'} ${team(c,m.home).name} ${played(m)||isLive(m)?`${m.hs??0}-${m.as??0}`:'vs'} ${team(c,m.away).name}`),'',`${SITE}#jornada-${j.id}`].join('\n')};
   f.querySelector('#suS').onclick=async()=>{const t=txt();try{const bl=await sumImage(j,cats[cid],rowsOf(cats[cid])),file=new File([bl],'lfi-resumen.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:t});return}if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Texto copiado: pégalo donde quieras')}catch(e){toast('No se pudo compartir')}};
   f.querySelector('#suE').onclick=async()=>dlFile('lfi-estadisticas-'+divShort(cats[cid].name).replace('ª','')+'.png',await statsImage(j,cats[cid],rowsOf(cats[cid])));
-  f.querySelector('#suX').onclick=()=>statsCsv(j,cats[cid],rowsOf(cats[cid]));
   f.querySelector('#suI').onclick=async()=>dlFile('lfi-resumen-'+divShort(cats[cid].name).replace('ª','')+'.png',await sumImage(j,cats[cid],rowsOf(cats[cid])))})}
 
 // --- estadísticas de la jornada para descargar (imagen y CSV)
@@ -857,14 +856,6 @@ async function statsImage(j,c,l){const S=jStats(c,l),T=S.tab,W=1080,rowH=T.lengt
   k.textAlign='left';k.fillStyle='#fff';F(700,26);k.fillText(fit(t.name,470),190,cy);
   k.textAlign='center';[[r.pts,690,800],[r.pj,760,600],[r.g,820,600],[r.e,875,600],[r.p,930,600],[(r.gf-r.gc>0?'+':'')+(r.gf-r.gc),995,600]].forEach(([v,x,w])=>{F(w,26);k.fillStyle=x===690?'#5cc8ff':'#fff';k.fillText(String(v),x,cy)})}
  k.textAlign='center';k.fillStyle='#bfe2ff';F(500,26);k.fillText(SITE.replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,H-60);return new Promise(r=>cv.toBlob(r,'image/png'))}
-function statsCsv(j,c,l){const S=jStats(c,l),q=v=>`"${String(v).replace(/"/g,'""')}"`,R=[];
- R.push([tx('Jornada'),jName(j)],[tx('Fecha'),longD(j.date)],[tx('Sede'),j.venue||''],[tx('División'),c.name],[]);
- R.push([tx('Jugados'),`${S.p}/${S.n}`],[tx('Goles'),S.g],[tx('Goles/partido'),S.avg],[tx('Empates'),S.emp]);
- if(S.big)R.push([tx('Mayor goleada'),`${team(c,S.big.m.home).name} ${S.big.m.hs}-${S.big.m.as} ${team(c,S.big.m.away).name}`]);if(S.top)R.push([tx('Equipo más goleador'),`${team(c,S.top.id).name} (${S.top.n})`]);
- R.push([],[tx('Hora'),tx('Local'),tx('Goles local'),tx('Goles visitante'),tx('Visitante'),tx('Estado')]);
- l.forEach(({m})=>R.push([m.time||'',team(c,m.home).name,played(m)||isLive(m)?m.hs??0:'',played(m)||isLive(m)?m.as??0:'',team(c,m.away).name,played(m)?tx('Finalizado'):isLive(m)?tx('En juego'):tx('Pendiente')]));
- R.push([],[tx('Clasificación general')],['#',tx('Equipo'),'PTS','PJ','G','E','P','GF','GC','DG']);S.tab.forEach((r,i)=>R.push([i+1,team(c,r.id).name,r.pts,r.pj,r.g,r.e,r.p,r.gf,r.gc,r.gf-r.gc]));
- dlFile('lfi-estadisticas-'+divShort(c.name).replace('ª','')+'.csv',new Blob(['﻿'+R.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}))}
 async function sumImage(j,c,l){const W=1080,rowH=l.length<=5?150:l.length<=8?124:104,H=Math.max(1080,430+l.length*rowH+170),cv=document.createElement('canvas');cv.width=W;cv.height=H;const k=cv.getContext('2d');
  const gr=k.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0a3d78');gr.addColorStop(1,'#0b5fb0');k.fillStyle=gr;k.fillRect(0,0,W,H);k.fillStyle='rgba(255,255,255,.06)';k.beginPath();k.arc(W*.88,170,280,0,7);k.fill();
  const rr=(x,y,w,h,r)=>{k.beginPath();k.roundRect?k.roundRect(x,y,w,h,r):k.rect(x,y,w,h)};
