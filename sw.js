@@ -1,5 +1,5 @@
 // Service worker de la LFI: funciona sin conexión y gestiona las notificaciones.
-const V='lfi-20261213111224';
+const V='lfi-20261213111302';
 const CORE=['./','index.html','config.js','manifest.json','logo.png','icon-192.png','icon-512.png','sponsors/union.png','sponsors/nadal.png',
  'https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js','https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js','https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))))});
