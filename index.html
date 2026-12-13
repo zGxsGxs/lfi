@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="20261212235708">
+<meta name="lfi-build" content="20261213090804">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -569,7 +569,7 @@ function teamDlg(tid){
 function loginDlg(){
  if(!db){toast('La app aún no está conectada a la base de datos');return}
  openDlg(`<h3>Acceso organizador</h3><p class="sub" style="margin:-8px 0 0">Solo para quien publica resultados. El público no necesita cuenta.</p><label>Email<input name="e" type="email" autocomplete="username" required></label><label>Contraseña<input name="p" type="password" autocomplete="current-password" required></label>${btns('Entrar')}`,
- fd=>{firebase.auth().signInWithEmailAndPassword(fd.get('e').trim(),fd.get('p')).then(()=>{edit=true;render();toast('Sesión iniciada')}).catch(e=>toast(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password'?'Email o contraseña incorrectos':'No se pudo entrar: '+e.message))});
+ fd=>{firebase.auth().signInWithEmailAndPassword(fd.get('e').trim(),fd.get('p')).then(()=>{edit=true;ls.set('lfi-edit','1');render();toast('Sesión iniciada')}).catch(e=>toast(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password'?'Email o contraseña incorrectos':'No se pudo entrar: '+e.message))});
 }
 async function seedData(){
  try{const r=await fetch('seed.json',{cache:'no-store'});const d=await r.json();const b=db.batch();
@@ -995,7 +995,7 @@ function setDlg(){const nOn=notifOn();
  <fieldset><legend>Notificaciones</legend><p class="sub" style="margin:0">${nOn?'Activadas':'Desactivadas'}</p><button type="button" class="ob" id="stN">Configurar notificaciones</button></fieldset><fieldset><legend>Accesibilidad</legend><button type="button" class="ob" id="stA">Tamaño de letra, colores y voz</button></fieldset><fieldset><legend>App</legend>${isStandalone()?'':'<button type="button" class="ob" id="stI">📲 Descargar la app</button>'}<button type="button" class="gb" id="stRs">Volver a mostrar los avisos de inicio</button></fieldset><fieldset><legend>Información</legend><a class="ob" href="#privacidad" id="stPriv" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Política de privacidad</a></fieldset><div class="row"><span class="sp"></span><button class="gb" value="x" formnovalidate>Cerrar</button></div>`,()=>{},
  f=>{f.querySelector('#stIn')&&(f.querySelector('#stIn').onclick=()=>{$('#dlg').close();loginDlg()});
   f.querySelector('#stOut')&&(f.querySelector('#stOut').onclick=()=>{$('#dlg').close();firebase.auth().signOut().then(()=>toast('Sesión cerrada'))});
-  f.querySelector('#stEdit')&&(f.querySelector('#stEdit').onchange=e=>{edit=e.target.checked;render();toast(edit?'Modo organizador activado':'Modo organizador desactivado')});
+  f.querySelector('#stEdit')&&(f.querySelector('#stEdit').onchange=e=>{edit=e.target.checked;ls.set('lfi-edit',edit?'1':'0');render();toast(edit?'Modo organizador activado':'Modo organizador desactivado')});
   f.querySelectorAll('[name=lg]').forEach(r=>r.onchange=()=>{setLang(r.value);location.reload()});
   f.querySelector('#stN').onclick=()=>bellDlg();f.querySelector('#stA').onclick=()=>a11yDlg();f.querySelector('#stI')&&(f.querySelector('#stI').onclick=()=>installDlg());f.querySelector('#stPriv').onclick=()=>$('#dlg').close();f.querySelector('#stRs').onclick=()=>{['lfi-dev-hide2','lfi-a11y-hide2'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});$('#dlg').close();toast(tx('Los avisos volverán a salir al abrir la app'));setTimeout(()=>devIntro(a11yIntro),700)}})}
 let prevM=null,prevN=null;
@@ -1047,7 +1047,7 @@ if(window.firebase&&window.LFI_FIREBASE&&LFI_FIREBASE.apiKey&&!/PEGA/.test(LFI_F
  firebase.initializeApp(LFI_FIREBASE);db=firebase.firestore();
  try{db.settings({ignoreUndefinedProperties:true})}catch(e){}
  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
- firebase.auth().onAuthStateChanged(u=>{user=u;if(!u)edit=false;render()});
+ firebase.auth().onAuthStateChanged(u=>{const was=user;user=u;if(!u)edit=false;else if(!was)edit=ls.get('lfi-edit','1')!=='0';render()});
  snapTo('teams',n=>teams=n);snapTo('cats',n=>{cats=n;diffMatches()});
  db.collection('meta').onSnapshot(q=>{const n={};let site={};q.docs.forEach(d=>{if(d.id==='site')site=d.data();else if(d.id.startsWith('ad-'))n[d.id.slice(3)]={...d.data(),id:d.id.slice(3)}});meta=site;ads=n;if(!q.metadata.fromCache||q.docs.length)metaReady=true;diffNotices();if(!$('#dlg').open)render()},()=>{metaReady=true});
  render();
