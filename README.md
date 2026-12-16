@@ -5,5 +5,14 @@ App web móvil de la Liga de Fútbol Inclusivo. El público la abre desde el nav
 - Alojamiento: GitHub Pages (gratis).
 - Datos y acceso: Firebase (plan gratuito Spark): Firestore y Authentication.
 - `config.js`: configuración pública del proyecto de Firebase.
-- `firestore.rules`: reglas de seguridad (lectura pública, escritura solo para organizadores). Se pegan en Firebase › Firestore › Reglas.
+- `firestore.rules`: reglas de seguridad. Se pegan en Firebase › Firestore › Reglas, cambiando `ORGANIZADOR@EMAIL.COM` por el email de la administración total.
+
+## Cuentas y actas digitales
+
+- **Administración total** (el email de las reglas): puede hacerlo todo. Gestiona las cuentas en ⚙ › Cuentas y permisos.
+- **Anotadores**: solo ponen resultados (goles, empezar y finalizar partidos) y descargan actas. Se pueden asignar a partidos concretos o a campos de una jornada («👤 Asignar anotadores»). Los partidos sin nadie asignado los puede anotar cualquier anotador.
+- **Entrenadores**: varios por club, cada uno con los equipos que puede validar. Validan o reclaman el acta de sus partidos desde «Mis actas».
+- Al crear una cuenta, la persona recibe un email de Firebase para elegir su contraseña.
+- Actas: se activan en 📝 Actas indicando desde qué fecha se piden. Cada partido finalizado queda «Pendiente de validar» hasta que valida un entrenador de cada club. La administración puede validar en nombre de un club como último recurso, con motivo y comentario, y eso figura en el acta. Si se corrige el resultado, las validaciones se reinician. El acta se descarga en PDF (imprimir › Guardar como PDF).
+- Datos en Firestore: `cuentas/{email}` (rol, nombre, club, equipos) y `actas/{categoría}_{partido}`.
 - `seed.json`: datos iniciales (equipos, escudos y jornadas). Se cargan desde la app con el botón «Cargar datos iniciales de la liga» la primera vez.

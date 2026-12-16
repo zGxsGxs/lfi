@@ -1,14 +1,66 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cualquiera puede ver la liga; solo los organizadores pueden escribir.
-    function esOrganizador() {
+    // Niveles de cuenta:
+    //  - Administración total: el email de abajo. Puede hacerlo todo.
+    //  - Anotador (cuentas/{email}.rol == 'anotador'): solo cambia las jornadas (resultados) y prepara las actas.
+    //  - Entrenador (cuentas/{email}.rol == 'entrenador'): solo valida o reclama las actas de sus equipos.
+    function esSuper() {
       return request.auth != null
         && request.auth.token.email in ['ORGANIZADOR@EMAIL.COM'];
     }
-    match /cats/{id}  { allow read: if true; allow write: if esOrganizador(); }
-    match /teams/{id} { allow read: if true; allow write: if esOrganizador(); }
-    match /meta/{id}  { allow read: if true; allow write: if esOrganizador(); }
+    function esOrganizador() { return esSuper(); }
+    function rutaCuenta() { return /databases/$(database)/documents/cuentas/$(request.auth.token.email.lower()); }
+    function cuenta() { return get(rutaCuenta()).data; }
+    function tieneRol(r) { return request.auth != null && request.auth.token.email != null && exists(rutaCuenta()) && cuenta().rol == r; }
+    function esAnotador() { return tieneRol('anotador'); }
+    function esEntrenador() { return tieneRol('entrenador'); }
+
+    match /cats/{id}  {
+      allow read: if true;
+      allow write: if esSuper();
+      // El anotador solo puede tocar la lista de jornadas (marcador, estado y cronómetro de los partidos).
+      allow update: if esAnotador()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['jornadas', 'id'])
+        && request.resource.data.jornadas.size() == resource.data.jornadas.size();
+    }
+    match /teams/{id} { allow read: if true; allow write: if esSuper(); }
+    match /meta/{id}  { allow read: if true; allow write: if esSuper(); }
+
+    // Cuentas de anotadores y entrenadores: solo la administración total las gestiona.
+    match /cuentas/{email} {
+      allow read: if esSuper() || (request.auth != null && request.auth.token.email.lower() == email);
+      allow write: if esSuper();
+    }
+
+    // Actas digitales (una por partido finalizado).
+    function camposActa(d) {
+      return d.keys().hasOnly(['cid','jid','gid','mid','home','away','gh','ga','at','rs']);
+    }
+    function firma(v, extra) {
+      return v.keys().hasOnly(['uid','nombre','at'].concat(extra))
+        && v.uid == request.auth.uid && v.nombre == cuenta().nombre && v.at == request.time;
+    }
+    // El entrenador valida (vX) o reclama (cX) su lado (h = local, a = visitante) si el equipo es suyo.
+    function ladoEntrenador(eq, v, c) {
+      let d = request.resource.data;
+      let o = resource.data;
+      return eq in cuenta().equipos
+        && d.diff(o).affectedKeys().hasOnly([v, c])
+        && !(v in o)
+        && ((v in d && firma(d[v], []) && !(c in d))
+            || (!(v in d) && c in d && firma(d[c], ['txt']) && d[c].txt is string && d[c].txt.size() <= 500));
+    }
+    match /actas/{id} {
+      allow read: if true;
+      allow create, update, delete: if esSuper();
+      // El anotador crea o rehace el acta al finalizar o corregir un partido, sin validaciones.
+      allow create, update: if esAnotador() && camposActa(request.resource.data);
+      allow delete: if esAnotador();
+      allow update: if esEntrenador()
+        && (ladoEntrenador(resource.data.home, 'vh', 'ch') || ladoEntrenador(resource.data.away, 'va', 'ca'));
+    }
+
     // Estadísticas anónimas de patrocinadores de jornada: el público solo puede sumar 1.
     function sumaUno(c) {
       return !(c in request.resource.data)
