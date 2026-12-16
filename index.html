@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="20261216195634">
+<meta name="lfi-build" content="20261216205750">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -133,6 +133,31 @@ legend{font-weight:600;font-size:15px;padding:0 4px}
 .pb{min-height:52px;border-radius:14px;border:0;background:var(--gd);color:#fff;font-weight:700;width:100%}
 .gb{min-height:48px;border-radius:14px;border:1px solid var(--line);background:none;font-weight:600;padding:0 14px}
 .db{color:#c0392b;border-color:transparent}
+/* panel de ajustes */
+.sth{display:flex;align-items:center;gap:10px}.sth h3{flex:1}.stx{width:40px;height:40px;border-radius:50%;border:0;background:var(--tint);color:var(--ink);font-size:18px;font-weight:700;display:grid;place-items:center}
+.aj-cc{display:flex;align-items:center;gap:12px;background:var(--gd);color:#fff;border-radius:18px;padding:14px 16px}
+.aj-cc .aj-av{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:20px;font-weight:800;flex:none}
+.aj-cc .aj-ci{flex:1;min-width:0;line-height:1.25}.aj-cc .aj-ci b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aj-cc .aj-ci small{opacity:.8;font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aj-cc .aj-rl{display:inline-block;margin-top:5px;background:rgba(255,255,255,.16);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.aj-cc.pub{display:grid;gap:10px;justify-items:start}.aj-cc.pub p{margin:0;opacity:.85;font-size:14px}.aj-cc.pub b{font-size:17px}
+.aj-cc .aj-ib{min-height:44px;border:0;border-radius:12px;background:#fff;color:var(--gd);font-weight:700;padding:0 18px}
+.stg{display:grid;gap:6px}.stg>h4{margin:0 4px;font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.stl{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid}
+.str{display:flex!important;align-items:center;gap:12px;min-height:54px;padding:6px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-weight:600!important;text-align:left;text-decoration:none;width:100%}
+.stl>.str:first-child{border-top:0}.str:active{background:var(--tint)}
+.str .ic{width:32px;height:32px;border-radius:9px;background:var(--tint);display:grid;place-items:center;font-size:17px;flex:none}
+.str .tl{flex:1;min-width:0;line-height:1.25}.str .tl small{display:block;color:var(--mut);font-weight:500;font-size:13px}
+.str .vl{color:var(--mut);font-weight:500;font-size:14px}.str .ch{color:var(--mut);font-size:20px;line-height:1}
+.str .bd{background:#c0392b;color:#fff;border-radius:999px;min-width:22px;height:22px;padding:0 7px;font-size:12px;font-weight:800;display:grid;place-items:center}
+.str.dn{color:#c0392b}.str.dn .ic{background:light-dark(#fbe9e7,#3a1c1c)}
+.sw{position:relative;width:50px;height:30px;flex:none}.sw input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;min-height:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:background .2s}.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked+i{background:var(--g)}.sw input:checked+i::after{transform:translateX(20px)}
+.slg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--tint);border-radius:12px;padding:4px;flex:none;width:170px}
+.slg label{position:relative;display:block!important}.slg input{position:absolute;opacity:0;inset:0;min-height:0;margin:0}
+.slg span{display:grid;place-items:center;min-height:34px;border-radius:9px;font-size:14px;font-weight:600;color:var(--mut)}.slg input:checked+span{background:var(--card);color:var(--g);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.slg input:focus-visible+span{outline:2px solid var(--g)}
+.stf{text-align:center;color:var(--mut);font-size:13px;margin:0}
 .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 .demo{background:var(--warn);color:var(--warnk);font-size:13px;font-weight:600;text-align:center;padding:6px}
@@ -1102,7 +1127,7 @@ function installDlg(tab){const os=tab||(osName()==='other'?'android':osName());
   f.querySelector('#instCopy')&&(f.querySelector('#instCopy').onclick=()=>navigator.clipboard?.writeText(SITE).then(()=>toast('Enlace copiado: pégalo en Safari'),()=>toast(SITE)))})}
 
 // --- idioma (castellano / valenciano)
-const VA={'Fútbol para todos':'Futbol per a tots','Inicio':'Inici','Calendario':'Calendari','Categorías':'Categories','Mi equipo':'El meu equip','Cargando la liga…':'Carregant la lliga…',
+const VA={"¿Organizas, anotas o entrenas?":"Organitzes, anotes o entrenes?","Entra con la cuenta que te ha dado la administración. El público no necesita cuenta.":"Entra amb el compte que t'ha donat l'administració. El públic no necessita compte.","Sin permisos":"Sense permisos","Organización":"Organització","Editar resultados desde la app":"Editar resultats des de l'app","Actas":"Actes","Cuentas y permisos":"Comptes i permisos","Anotadores y entrenadores":"Anotadors i entrenadors","Estadísticas de la app":"Estadístiques de l'app","Mi trabajo":"La meua faena","Tus partidos y descarga de actas":"Els teus partits i descàrrega d'actes","Mis actas":"Les meues actes","Todo validado":"Tot validat","Preferencias":"Preferències","App":"App","Sesión":"Sessió","Cambiar mi contraseña":"Canviar la meua contrasenya","LFI · Fútbol para todos":"LFI · Futbol per a tots","Acceder con cuenta":"Accedir amb compte","Esta cuenta aún no tiene permisos. Pide a la administración que te dé de alta.":"Aquest compte encara no té permisos. Demana a l'administració que et done d'alta.",'Fútbol para todos':'Futbol per a tots','Inicio':'Inici','Calendario':'Calendari','Categorías':'Categories','Mi equipo':'El meu equip','Cargando la liga…':'Carregant la lliga…',
 '¡Nos vemos en el campo!':'Ens veiem al camp!','Consulta tus partidos y sigue a tu equipo.':'Consulta els teus partits i segueix el teu equip.','Liga de Fútbol Inclusivo':'Lliga de Futbol Inclusiu',
 'Próxima jornada':'Pròxima jornada','Última jornada':'Última jornada','Ver jornada →':'Veure jornada →','Aún no hay jornadas en esta competición.':'Encara no hi ha jornades en esta competició.','Aún no hay jornadas':'Encara no hi ha jornades','El calendario se publicará pronto.':'El calendari es publicarà prompte.',
 'En juego ahora':'En joc ara','● En juego':'● En joc','En juego':'En joc','◷ Pendiente':'◷ Pendent','Pendiente':'Pendent','Finalizado':'Finalitzat','◷ Próxima jornada':'◷ Pròxima jornada','Disputada':'Disputada',
@@ -1178,10 +1203,13 @@ function bellDlg(){const p=np(),sup='Notification' in window;
   if(n.on&&sup){if(Notification.permission==='denied'){toast('Has bloqueado las notificaciones. Actívalas en los ajustes del navegador.');return}
    Notification.requestPermission().then(r=>{toast(r==='granted'?'Notificaciones activadas':'Has bloqueado las notificaciones. Actívalas en los ajustes del navegador.');updBell()})}else{toast('Notificaciones desactivadas');updBell()}},f=>{f.querySelector('#nPick')&&(f.querySelector('#nPick').onclick=()=>{$('#dlg').close();location.hash='equipo'})})}
 const notifOn=()=>{const p=np();return p.on&&'Notification' in window&&Notification.permission==='granted'};const updBell=()=>{};
-function setDlg(){const nOn=notifOn();
- openDlg(`<h3>Ajustes</h3><fieldset><legend>Cuenta</legend>${accountHTML()}</fieldset>
- <fieldset><legend>Idioma</legend><label class="ck"><input type="radio" name="lg" value="es" ${lang!=='va'?'checked':''}> Castellano</label><label class="ck"><input type="radio" name="lg" value="va" ${lang==='va'?'checked':''}> Valencià</label></fieldset>
- <fieldset><legend>Notificaciones</legend><p class="sub" style="margin:0">${nOn?'Activadas':'Desactivadas'}</p><button type="button" class="ob" id="stN">Configurar notificaciones</button></fieldset><fieldset><legend>Accesibilidad</legend><button type="button" class="ob" id="stA">Tamaño de letra, colores y voz</button></fieldset><fieldset><legend>App</legend>${isStandalone()?'':'<button type="button" class="ob" id="stI">📲 Descargar la app</button>'}<button type="button" class="gb" id="stRs">Volver a mostrar los avisos de inicio</button></fieldset><fieldset><legend>Información</legend><a class="ob" href="#privacidad" id="stPriv" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Política de privacidad</a></fieldset><div class="row"><span class="sp"></span><button class="gb" value="x" formnovalidate>Cerrar</button></div>`,()=>{},
+function setDlg(){const nOn=notifOn(),a11=(()=>{try{const a=JSON.parse(ls.get('lfi-a11y','{}'));return (+a.fs>1)||a.cb||a.hc||a.rm||a.tts}catch(e){return false}})();
+ openDlg(`<div class="sth"><h3>Ajustes</h3><button class="stx" value="x" formnovalidate aria-label="Cerrar">✕</button></div>${accountHTML()}${stWork()}
+ ${stGroup('Preferencias',[`<div class="str"><span class="ic" aria-hidden="true">🌐</span><span class="tl">Idioma</span><div class="slg" role="radiogroup" aria-label="Idioma"><label><input type="radio" name="lg" value="es" ${lang!=='va'?'checked':''}><span data-nt>Castellano</span></label><label><input type="radio" name="lg" value="va" ${lang==='va'?'checked':''}><span data-nt>Valencià</span></label></div></div>`,
+  stRow({ic:'🔔',t:'Notificaciones',v:nOn?'Activadas':'Desactivadas',id:'stN'}),stRow({ic:'♿',t:'Accesibilidad',s:'Tamaño de letra, colores y voz',v:a11?'Activada':'',id:'stA'})])}
+ ${stGroup('App',[isStandalone()?'':stRow({ic:'📲',t:'Descargar la app',s:'Gratis · Android y iPhone',id:'stI'}),stRow({ic:'💬',t:'Volver a mostrar los avisos de inicio',id:'stRs',nc:1}),stRow({ic:'🔒',t:'Política de privacidad',href:'privacidad',id:'stPriv'})])}
+ ${authU?stGroup('Sesión',[stRow({ic:'🔑',t:'Cambiar mi contraseña',id:'stPw'}),stRow({ic:'↩',t:'Cerrar sesión',id:'stOut',cls:'dn',nc:1})]):''}
+ <p class="stf">LFI · Fútbol para todos</p>`,()=>{},
  f=>{f.querySelector('#stIn')&&(f.querySelector('#stIn').onclick=()=>{$('#dlg').close();loginDlg()});
   f.querySelector('#stOut')&&(f.querySelector('#stOut').onclick=()=>{$('#dlg').close();firebase.auth().signOut().then(()=>toast('Sesión cerrada'))});
   f.querySelector('#stEdit')&&(f.querySelector('#stEdit').onchange=e=>{edit=e.target.checked;ls.set('lfi-edit',edit?'1':'0');render();toast(edit?'Modo organizador activado':'Modo organizador desactivado')});
@@ -1300,14 +1328,19 @@ function actaHome(){
  if(edit&&meta.actasDesde){const n=aList().filter(o=>aSt(o.a)==='pv'||aSt(o.a)==='rc').length;return `<a class="ob" href="#actas" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px">📝 Actas${n?` · ${n} sin validar`:''}</a>`}
  return ''}
 function accountHTML(){
- const lk=(h,t)=>`<a class="ob stLk" href="#${h}" style="display:flex;align-items:center;justify-content:center;text-decoration:none">${t}</a>`;
- if(!authU)return '<p class="sub" style="margin:0">Para la organización, los anotadores y los entrenadores. El público no necesita cuenta.</p><button type="button" class="ob" id="stIn">Acceder con cuenta</button>';
- const em=`<p class="sub" style="margin:0" data-nt>${esc(authU.email||'')}</p>`,out='<button type="button" class="gb" id="stPw">🔒 Cambiar mi contraseña</button><button type="button" class="gb" id="stOut">Cerrar sesión</button>';
- if(role==='super')return em+'<p class="sub" style="margin:0"><b>Administración total</b></p><label class="ck"><input type="checkbox" id="stEdit" '+(edit?'checked':'')+'> Modo organizador</label>'+lk('actas','📝 Actas')+lk('cuentas','👥 Cuentas y permisos')+lk('estadisticas','📊 Estadísticas de la app').replace('stLk','stLk" id="stSt')+out;
- if(role==='anotador')return em+'<p class="sub" style="margin:0"><b>Anotador</b>: puede poner resultados de sus partidos y descargar actas.</p><label class="ck"><input type="checkbox" id="stEdit" '+(edit?'checked':'')+'> Modo organizador</label>'+lk('actas','📝 Actas')+out;
- if(role==='entrenador')return em+`<p class="sub" style="margin:0"><b>Entrenador</b> · <span data-nt>${esc(acct?.club||'')}</span></p>`+lk('actas','📝 Mis actas')+out;
- return em+'<p class="sub" style="margin:0">Esta cuenta aún no tiene permisos. Pide a la administración que te dé de alta.</p>'+out}
-
+ const ini=e=>esc((e||'?').trim().charAt(0).toUpperCase());
+ if(!authU)return `<div class="aj-cc pub"><b>¿Organizas, anotas o entrenas?</b><p>Entra con la cuenta que te ha dado la administración. El público no necesita cuenta.</p><button type="button" class="aj-ib" id="stIn">Acceder con cuenta</button></div>`;
+ const rl=role==='super'?'Administración total':role==='anotador'?'Anotador':role==='entrenador'?'Entrenador':'Sin permisos',nm=acct?.nombre||'';
+ return `<div class="aj-cc"><span class="aj-av" aria-hidden="true" data-nt>${ini(nm||authU.email)}</span><span class="aj-ci"><b data-nt>${esc(nm||authU.email||'')}</b>${nm?`<small data-nt>${esc(authU.email||'')}</small>`:''}<span class="aj-rl">${rl}</span>${role==='entrenador'&&acct?.club?` <span class="aj-rl" data-nt>${esc(acct.club)}</span>`:''}</span></div>${role?'':'<p class="sub" style="margin:0">Esta cuenta aún no tiene permisos. Pide a la administración que te dé de alta.</p>'}`}
+function stRow(o){const tag=o.href?'a':'button',at=o.href?`href="#${o.href}"`:'type="button"';
+ return `<${tag} class="str ${o.cls||''}" ${at} ${o.id?`id="${o.id}"`:''}><span class="ic" aria-hidden="true">${o.ic}</span><span class="tl">${o.t}${o.s?`<small>${o.s}</small>`:''}</span>${o.bd?`<span class="bd">${o.bd}</span>`:''}${o.v?`<span class="vl">${o.v}</span>`:''}${o.nc?'':'<span class="ch" aria-hidden="true">›</span>'}</${tag}>`}
+function stGroup(t,rows){rows=rows.filter(Boolean);return rows.length?`<section class="stg">${t?`<h4>${t}</h4>`:''}<div class="stl">${rows.join('')}</div></section>`:''}
+function stWork(){let pend=0;try{if(role==='entrenador')pend=aList().filter(o=>mySides(o.a).some(s=>!o.a['v'+s])).length;else if(role==='super'||role==='anotador')pend=aList().filter(o=>aSt(o.a)==='pv'||aSt(o.a)==='rc').length}catch(e){}
+ const sw=`<label class="str" for="stEdit"><span class="ic" aria-hidden="true">✏️</span><span class="tl">Modo organizador<small>Editar resultados desde la app</small></span><span class="sw"><input type="checkbox" id="stEdit" role="switch" ${edit?'checked':''}><i></i></span></label>`;
+ if(role==='super')return stGroup('Organización',[sw,stRow({ic:'📝',t:'Actas',href:'actas',cls:'stLk',bd:pend||''}),stRow({ic:'👥',t:'Cuentas y permisos',s:'Anotadores y entrenadores',href:'cuentas',cls:'stLk'}),stRow({ic:'📊',t:'Estadísticas de la app',href:'estadisticas',cls:'stLk',id:'stSt'})]);
+ if(role==='anotador')return stGroup('Mi trabajo',[sw,stRow({ic:'📝',t:'Actas',s:'Tus partidos y descarga de actas',href:'actas',cls:'stLk',bd:pend||''})]);
+ if(role==='entrenador')return stGroup('Mi equipo',[stRow({ic:'📝',t:'Mis actas',s:pend?'Pendientes de validar':'Todo validado',href:'actas',cls:'stLk',bd:pend||''})]);
+ return ''}
 let acJ='',acF='pv';
 function vActas(){
  if(role==='entrenador')return vMisActas();
