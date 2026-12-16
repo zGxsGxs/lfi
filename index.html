@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="20261216185620">
+<meta name="lfi-build" content="20261216192118">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -1396,14 +1396,14 @@ function vCuentas(){if(role!=='super')return `<a class="back" href="#inicio">←
 const clubList=()=>[...new Set(Object.values(teams).map(t=>t.club||t.name))].sort((a,b)=>a.localeCompare(b,'es'));
 function cuentaDlg(em,rol0){const a=em?cuentas[em]:null,rol=a?.rol||rol0,cl0=a?.club||clubList()[0]||'';
  const tbox=(cl,sel)=>Object.values(teams).filter(t=>(t.club||t.name)===cl).sort(tsort).map(t=>`<label class="ck"><input type="checkbox" name="eq" value="${esc(t.id)}" ${sel.includes(t.id)?'checked':''}> <span data-nt>${esc(t.name)}</span></label>`).join('')||'<p class="sub">Este club no tiene equipos.</p>';
- openDlg(`<h3>${a?'Editar cuenta':rol==='anotador'?'Nuevo anotador':'Nuevo entrenador'}</h3><label>Nombre (como saldrá en el acta)<input name="n" required maxlength="60" value="${esc(a?.nombre||'')}" placeholder="Marta G."></label><label>Email<input name="e" type="email" required ${a?'readonly':''} value="${esc(em||'')}"></label>
+ openDlg(`<h3>${a?'Editar cuenta':rol==='anotador'?'Nuevo anotador':'Nuevo entrenador'}</h3><label>Nombre (como saldrá en el acta)<input name="n" required maxlength="60" value="${esc(a?.nombre||'')}" placeholder="Marta G."></label><label>Email<input name="e" type="email" required value="${esc(em||'')}"></label>${a?'<p class="sub" style="margin:-6px 0 0;font-size:14px">Si cambias el email, le llegará un nuevo correo para elegir contraseña en la dirección nueva.</p>':''}
  ${rol==='entrenador'?`<label>Club<select name="cl">${clubList().map(c=>`<option ${c===cl0?'selected':''}>${esc(c)}</option>`).join('')}</select></label><fieldset id="eqB"><legend>Equipos que puede validar</legend>${tbox(cl0,a?.equipos||[])}</fieldset>`:''}
  ${a?'<button type="button" class="ob" id="cuRs">✉ Reenviar email para elegir contraseña</button>':''}${btns(a?'Guardar':'Crear cuenta',!!a)}`,
  (fd,act)=>{if(act==='del'){confirmDel(`Se quitará el acceso de ${a.nombre||em}. Las actas que ya validó se mantienen.`,async()=>{try{await db.doc('cuentas/'+em).delete();toast('Cuenta quitada')}catch(e){toast('No se pudo quitar: '+e.message)}});return false}
   const e=String(fd.get('e')||'').trim().toLowerCase(),d={rol,nombre:String(fd.get('n')||'').trim(),aid:a?.aid||uid()};if(!d.nombre||!e)return false;
   if(rol==='entrenador'){d.club=fd.get('cl');d.equipos=fd.getAll('eq')}
-  if(!a&&cuentas[e]){toast('Ya existe una cuenta con ese email');return false}
-  (async()=>{try{await db.doc('cuentas/'+e).set(d);if(!a){await crearAcceso(e);toast('Cuenta creada. Le hemos enviado un email para elegir su contraseña')}else toast('Cuenta guardada')}catch(err){toast(/permission/i.test(err.message)?'Sin permiso: actualiza las reglas de Firebase':'No se pudo guardar: '+err.message)}})()},
+  const nuevo=!a||e!==em;if(nuevo&&cuentas[e]){toast('Ya existe una cuenta con ese email');return false}
+  (async()=>{try{await db.doc('cuentas/'+e).set(d);if(a&&e!==em)await db.doc('cuentas/'+em).delete();if(nuevo){await crearAcceso(e);toast(a?'Email cambiado. Le hemos enviado un correo para elegir su contraseña':'Cuenta creada. Le hemos enviado un email para elegir su contraseña')}else toast('Cuenta guardada')}catch(err){toast(/permission/i.test(err.message)?'Sin permiso: actualiza las reglas de Firebase':'No se pudo guardar: '+err.message)}})()},
  f=>{const s=f.querySelector('[name=cl]');s&&(s.onchange=()=>{f.querySelector('#eqB').innerHTML='<legend>Equipos que puede validar</legend>'+tbox(s.value,[]);trDom(f)});
   f.querySelector('#cuRs')&&(f.querySelector('#cuRs').onclick=()=>{firebase.auth().languageCode='es';firebase.auth().sendPasswordResetEmail(em).then(()=>toast('Email enviado')).catch(err=>toast('No se pudo enviar: '+err.message))})})}
 // crea el usuario con una app secundaria para no cerrar la sesión de la administración
