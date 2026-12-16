@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="20261216193754">
+<meta name="lfi-build" content="20261216195634">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -1283,13 +1283,14 @@ const tsL=t=>t&&t.toDate?t.toDate().toLocaleString('es-ES',{day:'2-digit',month:
 const mySides=a=>['h','a'].filter(s=>(acct?.equipos||[]).includes(s==='h'?a.home:a.away));
 const clubOf=id=>(teams[id]&&(teams[id].club||teams[id].name))||team(null,id).name;
 const aList=()=>Object.values(actas).map(a=>({a,x:findA(a)})).filter(o=>o.x).sort((p,q)=>((q.x.j.date||'')+(q.x.m.time||'')).localeCompare((p.x.j.date||'')+(p.x.m.time||'')));
+let actaErr='';
 let syT=0;function actaSync(){clearTimeout(syT);syT=setTimeout(actaSync0,1500)}
 let syBusy=false;
 async function actaSync0(){if(syBusy||!db||!(role==='super'||role==='anotador')||!actasOk||!meta.actasDesde)return;syBusy=true;
  try{const want={},alive=new Set();Object.values(cats).forEach(c=>(c.jornadas||[]).forEach(j=>(j.groups||[]).forEach(g=>(g.matches||[]).forEach(m=>{if(!played(m))return;alive.add(actaId(c,m));if(j.date&&j.date>=meta.actasDesde)want[actaId(c,m)]={cid:c.id,jid:j.id,gid:g.id,mid:m.id,home:m.home,away:m.away,gh:+m.hs,ga:+m.as}}))));
   const same=(o,w)=>o&&o.home===w.home&&o.away===w.away&&o.gh===w.gh&&o.ga===w.ga;
   for(const[id,w]of Object.entries(want)){if(same(actas[id],w))continue;
-   try{await db.runTransaction(async t=>{const r=db.doc('actas/'+id),d=await t.get(r),o=d.exists?d.data():null;if(same(o,w))return;const n={...w,at:firebase.firestore.FieldValue.serverTimestamp()};if(o)n.rs=(+o.rs||0)+1;t.set(r,n)})}catch(e){}}
+   try{await db.runTransaction(async t=>{const r=db.doc('actas/'+id),d=await t.get(r),o=d.exists?d.data():null;if(same(o,w))return;const n={...w,at:firebase.firestore.FieldValue.serverTimestamp()};if(o)n.rs=(+o.rs||0)+1;t.set(r,n)})}catch(e){if(/permission/i.test(e.code||e.message||'')){actaErr='permission-denied';render();break}}}
   for(const id of Object.keys(actas))if(!alive.has(id)){try{await db.doc('actas/'+id).delete()}catch(e){}}}
  finally{syBusy=false}}
 
@@ -1315,6 +1316,7 @@ function vActas(){
  if(role==='super')h+=meta.actasDesde?`<p class="sub">Se piden actas de los partidos jugados desde el ${esc(fmtShort(meta.actasDesde))}. <button class="gb mini" id="acDesde">Cambiar</button> <a class="gb mini" href="#cuentas" style="text-decoration:none">👥 Cuentas</a></p>`
   :`<div class="card" style="margin-top:14px"><h3 style="font-size:18px">Activar las actas digitales</h3><p class="sub">Cuando un partido quede finalizado, su acta aparecerá como «Pendiente de validar» y los entrenadores de cada club podrán validarla desde la app.</p><label style="display:grid;gap:6px;font-weight:600;margin-top:10px">Pedir actas de los partidos desde<input type="date" id="acDate" value="${today}"></label><button class="pb" id="acOn" style="margin-top:12px">Activar</button></div>`;
  else if(!meta.actasDesde)h+='<p class="sub">La administración aún no ha activado las actas digitales.</p>';
+ if(actaErr&&(role==='super'||role==='anotador'))h+=`<div class="card" style="margin-top:14px;border-color:#e0605a"><b>⚠ Firebase no deja leer o crear las actas</b><p class="sub" style="margin:6px 0 0">${role==='super'?'Faltan las reglas nuevas: copia el archivo de reglas completo en Firebase › Firestore › Reglas y pulsa «Publicar». Después recarga la app y las actas aparecerán solas.':'Avisa a la administración: faltan las reglas nuevas en Firebase.'}</p></div>`;
  const L=aList();if(!L.length)return h+(meta.actasDesde?'<p class="empty">Aún no hay actas. Aparecen al finalizar los partidos.</p>':'');
  const js=[...new Map(L.map(o=>[o.x.j.id,o.x.j])).values()];if(!js.some(j=>j.id===acJ))acJ=js[0].id;
  const lj=L.filter(o=>o.x.j.id===acJ),cnt=s=>lj.filter(o=>s.includes(aSt(o.a))).length;
@@ -1453,7 +1455,7 @@ if(window.firebase&&window.LFI_FIREBASE&&LFI_FIREBASE.apiKey&&!/PEGA/.test(LFI_F
   const r=await detectRole(u);if(authU!==u)return;role=r.role;acct=r.acct||null;
   if(role==='super'||role==='anotador'){const was=user;user=u;if(!was)edit=ls.get('lfi-edit','1')!=='0'}else{user=null;edit=false}
   if(!role)toast('Esta cuenta aún no tiene permisos en la app');subCuentas();render();actaSync()});
- db.collection('actas').onSnapshot(q=>{const n={};q.docs.forEach(d=>n[d.id]={...d.data(),id:d.id});actas=n;if(!q.metadata.fromCache)actasOk=true;actaSync();if(!$('#dlg').open)render()},()=>{});
+ db.collection('actas').onSnapshot({includeMetadataChanges:true},q=>{const n={};q.docs.forEach(d=>n[d.id]={...d.data(),id:d.id});actas=n;if(!q.metadata.fromCache)actasOk=true;actaErr='';actaSync();if(!$('#dlg').open)render()},e=>{actaErr=e.code||e.message||'error';render()});
  snapTo('teams',n=>teams=n);snapTo('cats',n=>{cats=n;diffMatches();actaSync()});
  db.collection('meta').onSnapshot(q=>{const n={};let site={};q.docs.forEach(d=>{if(d.id==='site')site=d.data();else if(d.id.startsWith('ad-'))n[d.id.slice(3)]={...d.data(),id:d.id.slice(3)}});meta=site;ads=n;if(!q.metadata.fromCache||q.docs.length)metaReady=true;diffNotices();if(!$('#dlg').open)render()},()=>{metaReady=true});
  render();
