@@ -689,12 +689,22 @@ function teamDlg(tid){
   f.querySelector('#cfile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{crest=await crestFromFile(file);pv()}catch(err){toast(err.message)}};
  });
 }
-function loginDlg(){
+// Enlace de acceso enviado por WhatsApp: #entrar=<email y contraseña en base64>. Se quita de la dirección al momento.
+function takeLoginLink(){const h=location.hash;if(!h.startsWith('#entrar='))return null;history.replaceState(null,'',location.pathname+location.search+'#inicio');
+ try{const t=decodeURIComponent(escape(atob(h.slice(8).replace(/-/g,'+').replace(/_/g,'/')))),i=t.indexOf('\n');return i>0?{e:t.slice(0,i),p:t.slice(i+1)}:null}catch(_){return null}}
+function openLoginLink(pre){if(!pre)return;const go=()=>{if(!db){setTimeout(go,400);return}
+  if(authU&&(authU.email||'').toLowerCase()===pre.e.toLowerCase()){toast('Ya has entrado con esta cuenta');return}if($('#dlg').open)$('#dlg').close();loginDlg(pre)};setTimeout(go,600)}
+// Si se pega el mensaje entero de WhatsApp en el email, se separan el email y la contraseña
+function credsFrom(t){const e=(t.match(/[^\s`'"<>()]+@[^\s`'"<>()]+\.[a-z]{2,}/i)||[])[0],p=(t.match(/contrase(?:ñ|n)a:?\s*`*\s*([^\s`]+)/i)||[])[1];return e?{e,p}:null}
+function loginDlg(pre){
  if(!db){toast('La app aún no está conectada a la base de datos');return}
  openDlg(`<h3>Acceso con cuenta</h3><p class="sub" style="margin:-8px 0 0">Para la organización, los anotadores y los entrenadores. El público no necesita cuenta.</p><label>Email<input name="e" type="email" autocomplete="username" required></label><label>Contraseña<input name="p" type="password" autocomplete="current-password"></label><button class="pb" value="ok">Entrar</button><div class="row"><button class="gb" value="fg" formnovalidate>¿Primera vez o has olvidado la contraseña?</button></div><div class="row"><span class="sp"></span><button class="gb" value="x" formnovalidate>Cancelar</button></div>`,
- (fd,a)=>{const em=String(fd.get('e')||'').trim();if(a==='fg'){if(!em){toast('Escribe tu email');return false}firebase.auth().languageCode='es';firebase.auth().sendPasswordResetEmail(em).then(()=>toast('Te hemos enviado un email para elegir la contraseña')).catch(e=>toast('No se pudo enviar: '+e.message));return}
+ (fd,a)=>{let em=String(fd.get('e')||'').trim();if(!/^[^\s@`]+@[^\s@`]+$/.test(em)){const c=credsFrom(em);if(c)em=c.e}if(a==='fg'){if(!em){toast('Escribe tu email');return false}firebase.auth().languageCode='es';firebase.auth().sendPasswordResetEmail(em).then(()=>toast('Te hemos enviado un email para elegir la contraseña')).catch(e=>toast('No se pudo enviar: '+e.message));return}
   if(!fd.get('p')){toast('Escribe la contraseña');return false}
-  firebase.auth().signInWithEmailAndPassword(em,fd.get('p')).then(()=>{ls.set('lfi-edit','1');toast('Sesión iniciada')}).catch(e=>toast(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password'?'Email o contraseña incorrectos':'No se pudo entrar: '+e.message))});
+  firebase.auth().signInWithEmailAndPassword(em,fd.get('p')).then(()=>{ls.set('lfi-edit','1');toast('Sesión iniciada')}).catch(e=>toast(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password'?'Email o contraseña incorrectos':'No se pudo entrar: '+e.message))},
+ f=>{const ie=f.querySelector('[name=e]'),ip=f.querySelector('[name=p]');if(pre){ie.value=pre.e||'';ip.value=pre.p||''}
+  const fix=()=>{const v=ie.value.trim();if(!v||/^[^\s@`]+@[^\s@`]+$/.test(v))return;const c=credsFrom(v);if(!c)return;ie.value=c.e;if(c.p){ip.value=c.p;toast('Email y contraseña rellenados')}};ie.addEventListener('input',fix);ie.addEventListener('change',fix);
+  ip.addEventListener('input',()=>{const v=ip.value;if(/@/.test(v)&&/contrase/i.test(v)){const c=credsFrom(v);if(c){ie.value=c.e;if(c.p)ip.value=c.p}}})});
 }
 async function seedData(){
  try{const r=await fetch('seed.json',{cache:'no-store'});const d=await r.json();const b=db.batch();
@@ -1256,7 +1266,8 @@ $('#theme').onclick=()=>{const dark=!!$('#theme').dataset.dark;const t=dark?'lig
 setLang(lang);$('#gear').onclick=setDlg;$('#undoBtn').onclick=undo;$('#ttsb').onclick=readScreen;applyA11y();startPopups();
 $('#selS').onchange=e=>{season=e.target.value;ls.set('lfi-s',season);comp='';render()};
 $('#selC').onchange=e=>{comp=e.target.value;ls.set('lfi-c',comp);render()};
-addEventListener('hashchange',()=>{jCat='';locSel=0;render();scrollTo(0,0)});
+const loginPre=takeLoginLink();
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#entrar=')){openLoginLink(takeLoginLink());return}jCat='';locSel=0;render();scrollTo(0,0)});
 
 // --- cuentas por niveles y actas digitales
 // Niveles: super (administración total), anotador (solo resultados de sus partidos) y entrenador (valida actas de sus equipos).
@@ -1491,7 +1502,8 @@ async function crearAcceso(em){const app=firebase.apps.find(x=>x.name==='aux')||
  catch(e){if(e.code!=='auth/email-already-in-use')throw e;await au.sendPasswordResetEmail(em);return{reset:true}}
  await db.doc('claves/'+em).set({pw,at:firebase.firestore.FieldValue.serverTimestamp()});return{pw}}
 const appUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'');
-function waClave(em,nombre,pw,rol){const body=`*Tu acceso a la app de la LFI*\n\nHola${nombre?' '+nombre:''}:\n\nYa tienes cuenta de ${rol==='entrenador'?'entrenador/a':'anotador/a'} en la app de la Liga de Fútbol Inclusivo.\n\n1. Abre la app: ${appUrl()}\n2. Ve a ⚙ (arriba a la derecha) › Acceder con cuenta.\n3. Entra con estos datos:\n   Email: ${em}\n   Contraseña: ${pw}\n\n${rol==='entrenador'?'En «Mis actas» verás los partidos de tu equipo pendientes de validar.':'Desde el Panel de partido podrás poner los resultados de los partidos que tengas asignados.'}\n\nSi quieres cambiar la contraseña, en la pantalla de acceso pulsa «¿Primera vez o has olvidado la contraseña?».\n\nUn saludo,\nAdministración LFI`;const u='https://wa.me/?text='+encodeURIComponent(body);if(!window.open(u,'_blank','noopener'))location.href=u}
+function waClave(em,nombre,pw,rol){const b64=btoa(unescape(encodeURIComponent(em+'\n'+pw))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),link=appUrl()+'#entrar='+b64;
+ const body=`*Tu acceso a la app de la LFI*\n\nHola${nombre?' '+nombre:''}:\n\nYa tienes cuenta de ${rol==='entrenador'?'entrenador/a':'anotador/a'} en la app de la Liga de Fútbol Inclusivo.\n\n👉 *Entra con este enlace* (tus datos se rellenan solos, solo tienes que pulsar «Entrar»):\n${link}\n\nTus datos, por si tienes que escribirlos a mano (⚙ arriba a la derecha › Acceder con cuenta):\nEmail:\n\`\`\`${em}\`\`\`\nContraseña:\n\`\`\`${pw}\`\`\`\n\n${rol==='entrenador'?'En «Mis actas» verás los partidos de tu equipo pendientes de validar.':'Desde el Panel de partido podrás poner los resultados de los partidos que tengas asignados.'}\n\nSi quieres cambiar la contraseña, en la pantalla de acceso pulsa «¿Primera vez o has olvidado la contraseña?».\n\nUn saludo,\nAdministración LFI`;const u='https://wa.me/?text='+encodeURIComponent(body);if(!window.open(u,'_blank','noopener'))location.href=u}
 function pwDlg(){if(!authU)return;
  openDlg(`<h3>Cambiar mi contraseña</h3><label>Contraseña actual<input name="c" type="password" autocomplete="current-password" required></label><label>Contraseña nueva<input name="n" type="password" autocomplete="new-password" minlength="8" required></label><label>Repite la contraseña nueva<input name="r" type="password" autocomplete="new-password" minlength="8" required></label><p class="sub" style="margin:0;font-size:14px">Mínimo 8 caracteres.</p>${btns('Cambiar contraseña')}`,
  fd=>{const c=fd.get('c'),n=String(fd.get('n')||''),r=fd.get('r');if(n.length<8){toast('La contraseña nueva debe tener al menos 8 caracteres');return false}if(n!==r){toast('Las contraseñas nuevas no coinciden');return false}
@@ -1519,6 +1531,7 @@ if(window.firebase&&window.LFI_FIREBASE&&LFI_FIREBASE.apiKey&&!/PEGA/.test(LFI_F
   const r=await detectRole(u);if(authU!==u)return;roleLoading=false;role=r.role;acct=r.acct||null;
   if(role==='super'||role==='anotador'){const was=user;user=u;if(!was)edit=ls.get('lfi-edit','1')!=='0'}else{user=null;edit=false}
   if(!role)toast('Esta cuenta aún no tiene permisos en la app');subCuentas();render();actaSync()});
+ openLoginLink(loginPre);
  db.collection('actas').onSnapshot({includeMetadataChanges:true},q=>{const n={};q.docs.forEach(d=>n[d.id]={...d.data(),id:d.id});actas=n;if(!q.metadata.fromCache)actasOk=true;actaErr='';actaSync();if(!$('#dlg').open)render()},e=>{actaErr=e.code||e.message||'error';render()});
  snapTo('teams',n=>teams=n);snapTo('cats',n=>{cats=n;diffMatches();actaSync()});
  db.collection('meta').onSnapshot(q=>{const n={};let site={};q.docs.forEach(d=>{if(d.id==='site')site=d.data();else if(d.id.startsWith('ad-'))n[d.id.slice(3)]={...d.data(),id:d.id.slice(3)}});meta=site;ads=n;if(!q.metadata.fromCache||q.docs.length)metaReady=true;diffNotices();if(!$('#dlg').open)render()},()=>{metaReady=true});
