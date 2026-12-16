@@ -33,6 +33,13 @@ service cloud.firestore {
       allow write: if esSuper();
     }
 
+    // Contraseñas generadas al crear la cuenta: solo la administración total las ve.
+    // La propia persona puede borrar la suya al cambiar la contraseña.
+    match /claves/{email} {
+      allow read, write: if esSuper();
+      allow delete: if request.auth != null && request.auth.token.email.lower() == email;
+    }
+
     // Actas digitales (una por partido finalizado).
     function camposActa(d) {
       return d.keys().hasOnly(['cid','jid','gid','mid','home','away','gh','ga','at','rs']);
