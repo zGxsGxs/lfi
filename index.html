@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="20261216195204">
+<meta name="lfi-build" content="20261216195634">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -1455,7 +1455,7 @@ if(window.firebase&&window.LFI_FIREBASE&&LFI_FIREBASE.apiKey&&!/PEGA/.test(LFI_F
   const r=await detectRole(u);if(authU!==u)return;role=r.role;acct=r.acct||null;
   if(role==='super'||role==='anotador'){const was=user;user=u;if(!was)edit=ls.get('lfi-edit','1')!=='0'}else{user=null;edit=false}
   if(!role)toast('Esta cuenta aún no tiene permisos en la app');subCuentas();render();actaSync()});
- db.collection('actas').onSnapshot(q=>{const n={};q.docs.forEach(d=>n[d.id]={...d.data(),id:d.id});actas=n;if(!q.metadata.fromCache)actasOk=true;actaErr='';actaSync();if(!$('#dlg').open)render()},e=>{actaErr=e.code||e.message||'error';render()});
+ db.collection('actas').onSnapshot({includeMetadataChanges:true},q=>{const n={};q.docs.forEach(d=>n[d.id]={...d.data(),id:d.id});actas=n;if(!q.metadata.fromCache)actasOk=true;actaErr='';actaSync();if(!$('#dlg').open)render()},e=>{actaErr=e.code||e.message||'error';render()});
  snapTo('teams',n=>teams=n);snapTo('cats',n=>{cats=n;diffMatches();actaSync()});
  db.collection('meta').onSnapshot(q=>{const n={};let site={};q.docs.forEach(d=>{if(d.id==='site')site=d.data();else if(d.id.startsWith('ad-'))n[d.id.slice(3)]={...d.data(),id:d.id.slice(3)}});meta=site;ads=n;if(!q.metadata.fromCache||q.docs.length)metaReady=true;diffNotices();if(!$('#dlg').open)render()},()=>{metaReady=true});
  render();
