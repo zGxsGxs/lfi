@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="202612162035">
+<meta name="lfi-build" content="202612162052">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -353,7 +353,11 @@ dialog .lck{opacity:.55;cursor:not-allowed;pointer-events:none}
 .tag.pv{background:light-dark(#fff1cc,#4a3500);color:light-dark(#7a5200,#ffd77a)}.tag.ok{background:light-dark(#dcf5e7,#0f4a2e);color:light-dark(#0f5c36,#9ff0c4)}.tag.ad{background:light-dark(#ece8ff,#2a2350);color:light-dark(#4a3aa0,#c9bcff)}.tag.rc{background:light-dark(#ffe1e1,#5a1b1b);color:light-dark(#9b1c1c,#ffb4b4)}
 .mst{grid-column:1/-1;display:flex;justify-content:center;margin-top:2px}.mst .tag{font-size:12.5px;padding:2px 9px}
 .bnr{display:flex;gap:12px;align-items:center;background:light-dark(#fff1cc,#4a3500);color:light-dark(#5c3d00,#ffe2a0);border-radius:16px;padding:12px 14px;margin:16px 0 4px;font-weight:600;font-size:15px;text-decoration:none}.bnr i{font-style:normal;font-size:22px}
-.vbt{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.vbt{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}.vbt>button{width:100%}
+.acb{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px}.acb>button{width:100%;justify-content:center;text-align:center;line-height:1.2;padding-block:6px}
+.chg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.chg .chip{width:100%;padding:0 6px}@media(min-width:560px){.chg{grid-template-columns:repeat(4,1fr)}}
+.ahd{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.ahd small{color:var(--mut)}
+.acbx{display:grid;gap:10px;justify-items:start;border:1px solid var(--line);border-radius:16px;padding:12px 14px}.acbx .acbl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}.acbx>button{width:100%;justify-self:stretch}
 .okb{min-height:52px;border-radius:14px;border:0;background:#1a8a50;color:#fff;font-weight:800;font-size:16px;padding:0 14px}
 .vr{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.vr:last-child{border-bottom:0}
 .vi{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;font-size:17px}
@@ -368,7 +372,7 @@ dialog .lck{opacity:.55;cursor:not-allowed;pointer-events:none}
 .av{width:38px;height:38px;border-radius:50%;background:var(--tint);color:var(--g);display:grid;place-items:center;font-weight:800;flex:none}
 .cl{display:flex;align-items:center;gap:10px;margin-bottom:4px}.cl h3{font-size:18px;font-weight:800}
 .mini{min-height:38px;padding:0 10px;border-radius:10px;font-size:13.5px;display:inline-flex;align-items:center;gap:4px}
-#printA{display:none}
+#printA{display:none}#printA.rnd{display:block;position:fixed;left:-10000px;top:0;width:794px;padding:36px 40px;box-sizing:border-box;background:#fff}
 @media print{body>*:not(#printA){display:none!important}body{background:#fff!important;zoom:1!important}#printA{display:block!important}}
 @page{size:A4;margin:12mm}
 #printA .pa{font:12.5px/1.45 Inter,system-ui,sans-serif;color:#14213a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -689,12 +693,22 @@ function teamDlg(tid){
   f.querySelector('#cfile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{crest=await crestFromFile(file);pv()}catch(err){toast(err.message)}};
  });
 }
-function loginDlg(){
+// Enlace de acceso enviado por WhatsApp: #entrar=<email y contraseña en base64>. Se quita de la dirección al momento.
+function takeLoginLink(){const h=location.hash;if(!h.startsWith('#entrar='))return null;history.replaceState(null,'',location.pathname+location.search+'#inicio');
+ try{const t=decodeURIComponent(escape(atob(h.slice(8).replace(/-/g,'+').replace(/_/g,'/')))),i=t.indexOf('\n');return i>0?{e:t.slice(0,i),p:t.slice(i+1)}:null}catch(_){return null}}
+function openLoginLink(pre){if(!pre)return;const go=()=>{if(!db){setTimeout(go,400);return}
+  if(authU&&(authU.email||'').toLowerCase()===pre.e.toLowerCase()){toast('Ya has entrado con esta cuenta');return}if($('#dlg').open)$('#dlg').close();loginDlg(pre)};setTimeout(go,600)}
+// Si se pega el mensaje entero de WhatsApp en el email, se separan el email y la contraseña
+function credsFrom(t){const e=(t.match(/[^\s`'"<>()]+@[^\s`'"<>()]+\.[a-z]{2,}/i)||[])[0],p=(t.match(/contrase(?:ñ|n)a:?\s*`*\s*([^\s`]+)/i)||[])[1];return e?{e,p}:null}
+function loginDlg(pre){
  if(!db){toast('La app aún no está conectada a la base de datos');return}
  openDlg(`<h3>Acceso con cuenta</h3><p class="sub" style="margin:-8px 0 0">Para la organización, los anotadores y los entrenadores. El público no necesita cuenta.</p><label>Email<input name="e" type="email" autocomplete="username" required></label><label>Contraseña<input name="p" type="password" autocomplete="current-password"></label><button class="pb" value="ok">Entrar</button><div class="row"><button class="gb" value="fg" formnovalidate>¿Primera vez o has olvidado la contraseña?</button></div><div class="row"><span class="sp"></span><button class="gb" value="x" formnovalidate>Cancelar</button></div>`,
- (fd,a)=>{const em=String(fd.get('e')||'').trim();if(a==='fg'){if(!em){toast('Escribe tu email');return false}firebase.auth().languageCode='es';firebase.auth().sendPasswordResetEmail(em).then(()=>toast('Te hemos enviado un email para elegir la contraseña')).catch(e=>toast('No se pudo enviar: '+e.message));return}
+ (fd,a)=>{let em=String(fd.get('e')||'').trim();if(!/^[^\s@`]+@[^\s@`]+$/.test(em)){const c=credsFrom(em);if(c)em=c.e}if(a==='fg'){if(!em){toast('Escribe tu email');return false}firebase.auth().languageCode='es';firebase.auth().sendPasswordResetEmail(em).then(()=>toast('Te hemos enviado un email para elegir la contraseña')).catch(e=>toast('No se pudo enviar: '+e.message));return}
   if(!fd.get('p')){toast('Escribe la contraseña');return false}
-  firebase.auth().signInWithEmailAndPassword(em,fd.get('p')).then(()=>{ls.set('lfi-edit','1');toast('Sesión iniciada')}).catch(e=>toast(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password'?'Email o contraseña incorrectos':'No se pudo entrar: '+e.message))});
+  firebase.auth().signInWithEmailAndPassword(em,fd.get('p')).then(()=>{ls.set('lfi-edit','1');toast('Sesión iniciada')}).catch(e=>toast(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password'?'Email o contraseña incorrectos':'No se pudo entrar: '+e.message))},
+ f=>{const ie=f.querySelector('[name=e]'),ip=f.querySelector('[name=p]');if(pre){ie.value=pre.e||'';ip.value=pre.p||''}
+  const fix=()=>{const v=ie.value.trim();if(!v||/^[^\s@`]+@[^\s@`]+$/.test(v))return;const c=credsFrom(v);if(!c)return;ie.value=c.e;if(c.p){ip.value=c.p;toast('Email y contraseña rellenados')}};ie.addEventListener('input',fix);ie.addEventListener('change',fix);
+  ip.addEventListener('input',()=>{const v=ip.value;if(/@/.test(v)&&/contrase/i.test(v)){const c=credsFrom(v);if(c){ie.value=c.e;if(c.p)ip.value=c.p}}})});
 }
 async function seedData(){
  try{const r=await fetch('seed.json',{cache:'no-store'});const d=await r.json();const b=db.batch();
@@ -818,7 +832,7 @@ function mSheet(k){const x=findM(k);if(!x)return;const{c,j,g,m}=x,pl=[mPlace(m,g
  openDlg(`<h3>${esc(team(c,m.home).name)} – ${esc(team(c,m.away).name)}</h3><p class="sub" style="margin:-8px 0 0">${esc(c.name)} · ${esc(jName(j))}</p>
  <div class="card shc" style="padding:4px 14px">${(()=>{const e0=edit;edit=false;plainM=true;const r=matchHTML(c,j,g,m);edit=e0;plainM=false;return r})()}<p class="tap">Toca un equipo para ver su ficha</p></div>
  <p class="sub" style="margin:0">📅 ${esc(longD(j.date))}${m.time?' · '+esc(m.time)+(m.end?'–'+esc(m.end):''):''}${pl?`<br>📍 ${esc(pl)}${j.venue?', '+esc(j.venue):''}`:''}</p><a class="lnk" id="shJg" href="#jornada-${esc(j.id)}" style="justify-self:start">Ver jornada →</a>
- ${(()=>{const a=actaOf(c,m);return a?`<div class="row">${actaTag(a)}<span class="sp"></span>${user||role==='entrenador'?'<button type="button" class="gb mini" id="shA">📝 Ver acta</button>':''}</div>`:''})()}
+ ${(()=>{const a=actaOf(c,m);return a?`<div class="acbx"><span class="acbl">Acta del partido</span>${actaTag(a)}${user||role==='entrenador'?'<button type="button" class="gb" id="shA">📝 Ver acta</button>':''}</div>`:''})()}
  ${vH2H(x)}
  <div class="shi"><button type="button" id="shS" aria-label="Compartir"><i><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></i><span>Compartir</span></button><button type="button" id="shI" aria-label="Descargar imagen"><i><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></i><span>Imagen</span></button><button type="button" id="shC" aria-label="Añadir al calendario"><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></i><span>Calendario</span></button></div>
  <div class="row"><span class="sp"></span><button class="gb" value="x" formnovalidate>Cerrar</button></div>`,()=>{},
@@ -1127,7 +1141,7 @@ function installDlg(tab){const os=tab||(osName()==='other'?'android':osName());
   f.querySelector('#instCopy')&&(f.querySelector('#instCopy').onclick=()=>navigator.clipboard?.writeText(SITE).then(()=>toast('Enlace copiado: pégalo en Safari'),()=>toast(SITE)))})}
 
 // --- idioma (castellano / valenciano)
-const VA={"¿Organizas, anotas o entrenas?":"Organitzes, anotes o entrenes?","Entra con la cuenta que te ha dado la administración. El público no necesita cuenta.":"Entra amb el compte que t'ha donat l'administració. El públic no necessita compte.","Sin permisos":"Sense permisos","Comprobando permisos…":"Comprovant permisos…","Organización":"Organització","Editar resultados desde la app":"Editar resultats des de l'app","Actas":"Actes","Cuentas y permisos":"Comptes i permisos","Anotadores y entrenadores":"Anotadors i entrenadors","Estadísticas de la app":"Estadístiques de l'app","Mi trabajo":"La meua faena","Tus partidos y descarga de actas":"Els teus partits i descàrrega d'actes","Mis actas":"Les meues actes","Todo validado":"Tot validat","Preferencias":"Preferències","App":"App","Sesión":"Sessió","Cambiar mi contraseña":"Canviar la meua contrasenya","LFI · Fútbol para todos":"LFI · Futbol per a tots","Acceder con cuenta":"Accedir amb compte","Esta cuenta aún no tiene permisos. Pide a la administración que te dé de alta.":"Aquest compte encara no té permisos. Demana a l'administració que et done d'alta.",'Fútbol para todos':'Futbol per a tots','Inicio':'Inici','Calendario':'Calendari','Categorías':'Categories','Mi equipo':'El meu equip','Cargando la liga…':'Carregant la lliga…',
+const VA={"¿Organizas, anotas o entrenas?":"Organitzes, anotes o entrenes?","Entra con la cuenta que te ha dado la administración. El público no necesita cuenta.":"Entra amb el compte que t'ha donat l'administració. El públic no necessita compte.","Sin permisos":"Sense permisos","Acta del partido":"Acta del partit","📝 Ver acta":"📝 Veure acta","¿No recuerdas tu contraseña actual?":"No recordes la teua contrasenya actual?","✉ Restablecer por correo":"✉ Restablir per correu","⬇ Descargar PDF":"⬇ Descarregar PDF","↗ Compartir":"↗ Compartir","Preparando…":"Preparant…","Acta descargada":"Acta descarregada","No se pudo crear el PDF":"No s'ha pogut crear el PDF","Pulsa otra vez Compartir":"Prem una altra vegada Compartir","No se pudo compartir":"No s'ha pogut compartir","Este navegador no permite compartir archivos: se ha descargado el PDF":"Aquest navegador no permet compartir fitxers: s'ha descarregat el PDF","Comprobando permisos…":"Comprovant permisos…","Organización":"Organització","Editar resultados desde la app":"Editar resultats des de l'app","Actas":"Actes","Cuentas y permisos":"Comptes i permisos","Anotadores y entrenadores":"Anotadors i entrenadors","Estadísticas de la app":"Estadístiques de l'app","Mi trabajo":"La meua faena","Tus partidos y descarga de actas":"Els teus partits i descàrrega d'actes","Mis actas":"Les meues actes","Todo validado":"Tot validat","Preferencias":"Preferències","App":"App","Sesión":"Sessió","Cambiar mi contraseña":"Canviar la meua contrasenya","LFI · Fútbol para todos":"LFI · Futbol per a tots","Acceder con cuenta":"Accedir amb compte","Esta cuenta aún no tiene permisos. Pide a la administración que te dé de alta.":"Aquest compte encara no té permisos. Demana a l'administració que et done d'alta.",'Fútbol para todos':'Futbol per a tots','Inicio':'Inici','Calendario':'Calendari','Categorías':'Categories','Mi equipo':'El meu equip','Cargando la liga…':'Carregant la lliga…',
 '¡Nos vemos en el campo!':'Ens veiem al camp!','Consulta tus partidos y sigue a tu equipo.':'Consulta els teus partits i segueix el teu equip.','Liga de Fútbol Inclusivo':'Lliga de Futbol Inclusiu',
 'Próxima jornada':'Pròxima jornada','Última jornada':'Última jornada','Ver jornada →':'Veure jornada →','Aún no hay jornadas en esta competición.':'Encara no hi ha jornades en esta competició.','Aún no hay jornadas':'Encara no hi ha jornades','El calendario se publicará pronto.':'El calendari es publicarà prompte.',
 'En juego ahora':'En joc ara','● En juego':'● En joc','En juego':'En joc','◷ Pendiente':'◷ Pendent','Pendiente':'Pendent','Finalizado':'Finalitzat','◷ Próxima jornada':'◷ Pròxima jornada','Disputada':'Disputada',
@@ -1256,7 +1270,8 @@ $('#theme').onclick=()=>{const dark=!!$('#theme').dataset.dark;const t=dark?'lig
 setLang(lang);$('#gear').onclick=setDlg;$('#undoBtn').onclick=undo;$('#ttsb').onclick=readScreen;applyA11y();startPopups();
 $('#selS').onchange=e=>{season=e.target.value;ls.set('lfi-s',season);comp='';render()};
 $('#selC').onchange=e=>{comp=e.target.value;ls.set('lfi-c',comp);render()};
-addEventListener('hashchange',()=>{jCat='';locSel=0;render();scrollTo(0,0)});
+const loginPre=takeLoginLink();
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#entrar=')){openLoginLink(takeLoginLink());return}jCat='';locSel=0;render();scrollTo(0,0)});
 
 // --- cuentas por niveles y actas digitales
 // Niveles: super (administración total), anotador (solo resultados de sus partidos) y entrenador (valida actas de sus equipos).
@@ -1362,12 +1377,12 @@ function vActas(){
  h+=`<div class="row w" style="margin:14px 0 4px">${js.slice(0,6).map(j=>`<button class="chip ${j.id===acJ?'on':''}" data-acj="${esc(j.id)}">${esc(fmtShort(j.date))}</button>`).join('')}</div>`;
  if(role==='super'&&lj.some(o=>!o.a.vh||!o.a.va))h+=`<button class="ob" id="acAll" style="width:100%;margin:4px 0 10px">✓ Validar como administración todas las pendientes de esta jornada</button>`;
  h+=`<div class="st"><div><b>${cnt(['ok','ad'])}</b><span>Validadas</span></div><div><b style="color:#d9a400">${cnt(['pv'])}</b><span>Pendientes</span></div><div><b style="color:#e0605a">${cnt(['rc'])}</b><span>Reclamadas</span></div></div>`;
- h+=`<div class="row w">${[['all','Todas'],['pv','Pendientes'],['rc','Reclamadas'],['ok','Validadas']].map(([k,t])=>`<button class="chip ${acF===k?'on':''}" data-acf="${k}">${t}</button>`).join('')}</div>`;
+ h+=`<div class="chg">${[['all','Todas'],['pv','Pendientes'],['rc','Reclamadas'],['ok','Validadas']].map(([k,t])=>`<button class="chip ${acF===k?'on':''}" data-acf="${k}">${t}</button>`).join('')}</div>`;
  const fl=lj.filter(o=>acF==='all'||(acF==='ok'?['ok','ad'].includes(aSt(o.a)):aSt(o.a)===acF));
  h+=`<div class="card" style="margin-top:12px;padding:4px 14px">${fl.map(({a,x})=>{const{c,m,g}=x,side=s=>{const v=a['v'+s],cl=a['c'+s],nm=clubOf(s==='h'?a.home:a.away);return v?`<span class="tag ${v.adm?'ad':'ok'}">✓ <span data-nt>${esc(nm)}</span></span>`:cl?`<span class="tag rc">⚠ <span data-nt>${esc(nm)}</span></span>`:`<span class="tag pv">⏳ <span data-nt>${esc(nm)}</span></span>`};
   const cl=[a.ch,a.ca].filter(Boolean);
   return `<div class="pl"><b data-nt>${esc(team(c,m.home).name)} ${esc(a.gh)} - ${esc(a.ga)} ${esc(team(c,m.away).name)}</b><small>${esc([m.time,[mPlace(m,g),m.field].filter(Boolean).join(' · '),divShort(c.name)+' Div.'].filter(Boolean).join(' · '))}</small><div class="row w" style="margin-top:4px">${side('h')}${side('a')}</div>${cl.map(k=>`<small style="font-style:italic" data-nt>«${esc(k.txt)}» · ${esc(k.nombre)}</small>`).join('')}
-  <div class="row w" style="margin-top:6px"><button class="gb mini" data-acv="${esc(a.id)}">Ver acta</button><span class="sp"></span>${role==='super'&&(!a.vh||!a.va)?`<button class="ob ${aN(a)?'s':''} mini" data-acadm="${esc(a.id)}">Validar como administración</button>`:''}${role==='super'&&cl.length?`<button class="ob mini" data-acres="${esc(a.id)}">Resolver reclamación</button>`:''}</div></div>`}).join('')||'<p class="empty">No hay actas con este filtro.</p>'}</div>`;
+  <div class="acb"><button class="gb mini" data-acv="${esc(a.id)}">📝 Ver acta</button>${role==='super'&&(!a.vh||!a.va)?`<button class="ob ${aN(a)?'s':''} mini" data-acadm="${esc(a.id)}">Validar como administración</button>`:''}${role==='super'&&cl.length?`<button class="ob mini" data-acres="${esc(a.id)}">Resolver reclamación</button>`:''}</div></div>`}).join('')||'<p class="empty">No hay actas con este filtro.</p>'}</div>`;
  return h}
 function vMisActas(){
  const mine=aList().filter(o=>mySides(o.a).length),pend=mine.filter(o=>mySides(o.a).some(s=>!o.a['v'+s])),done=mine.filter(o=>!pend.includes(o)).slice(0,20);
@@ -1375,7 +1390,7 @@ function vMisActas(){
  if(!(acct?.equipos||[]).length)return h+'<p class="empty">Tu cuenta aún no tiene equipos asignados. Pide a la administración que te los asigne.</p>';
  h+=pend.length?`<div class="bnr"><i>📝</i><span>Tienes ${pend.length} ${pend.length===1?'acta pendiente':'actas pendientes'} de validar</span></div>`:'<p class="empty">No tienes actas pendientes. ¡Todo al día!</p>';
  h+=pend.map(({a,x})=>{const{c,j,g,m}=x,pl=[mPlace(m,g),m.field].filter(Boolean).join(' · ');
-  return `<div class="card" style="margin-top:12px"><div class="row">${actaTag(a)}<span class="sp"></span><small style="color:var(--mut)">${esc(c.name)}</small></div>${bigScore(c,a)}
+  return `<div class="card" style="margin-top:12px"><div class="ahd">${actaTag(a)}<small>${esc(c.name)}</small></div>${bigScore(c,a)}
   <dl class="kv"><dt>Fecha</dt><dd>${esc(longD(j.date))}</dd><dt>Horario</dt><dd>${esc(m.time||'—')}${m.end?' – '+esc(m.end):''}</dd><dt>Campo</dt><dd>${esc(pl||'—')}${j.venue?', '+esc(j.venue):''}</dd><dt>Publicado</dt><dd>${esc(tsF(a.at))} por la administración</dd></dl>
   ${mySides(a).map(s=>{const nm=team(c,s==='h'?a.home:a.away).name,two=mySides(a).length>1,cl=a['c'+s];return a['v'+s]?`<p class="sub" style="margin:10px 0 0">✓ <span data-nt>${esc(nm)}</span> ya validado por ${esc(a['v'+s].nombre)}</p>`:`${cl?`<p class="sub" style="margin:10px 0 0">⚠ Reclamación enviada: <i data-nt>«${esc(cl.txt)}»</i></p>`:''}<div class="vbt"><button class="okb" data-cval="${esc(a.id)}|${s}">✓ Validar${two?' '+esc(nm):' resultado'}</button><button class="gb" data-ccl="${esc(a.id)}|${s}">Reclamar</button></div>`}).join('')}</div>`}).join('');
  if(done.length)h+=`<h2 class="sec">Validadas</h2><div class="card" style="padding:4px 14px">${done.map(({a,x})=>`<button class="pl" data-acv="${esc(a.id)}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-align:left"><div class="row"><b class="sp" data-nt>${esc(team(x.c,a.home).name)} ${esc(a.gh)} - ${esc(a.ga)} ${esc(team(x.c,a.away).name)}</b>${actaTag(a)}</div><small>${esc(fmtShort(x.j.date))} · Ver acta ›</small></button>`).join('')}</div>`;
@@ -1422,8 +1437,11 @@ function actaDlg(id){const a=actas[id],x=a&&findA(a);if(!x)return;const{c,j,g,m}
  openDlg(`<h3>Acta del partido</h3>${bigScore(c,a)}<div class="row" style="justify-content:center">${actaTag(a)}</div><div class="prog"><i class="${a.vh?(a.vh.adm?'ad':'ok'):''}"></i><i class="${a.va?(a.va.adm?'ad':'ok'):''}"></i></div>
  <dl class="kv"><dt>Competición</dt><dd>${esc(c.comp||'')} · ${esc(c.name)}</dd><dt>Jornada</dt><dd>${esc(jName(j))}</dd><dt>Fecha</dt><dd>${esc(longD(j.date))}</dd><dt>Horario</dt><dd>${esc(m.time||'—')}${m.end?' – '+esc(m.end):''}</dd><dt>Campo</dt><dd>${esc(pl||'—')}${j.venue?', '+esc(j.venue):''}</dd></dl>
  <div class="card" style="padding:2px 14px">${vRows(a,c)}</div>
- <button type="button" class="pb" id="acPdf">⬇ Descargar acta (PDF)</button>${role==='super'&&(a.vh||a.va)?'<button type="button" class="gb db" id="acNul">Anular validaciones</button>':''}<div class="row"><span class="sp"></span><button class="gb" value="x" formnovalidate>Cerrar</button></div>`,()=>{},
- f=>{f.querySelector('#acPdf').onclick=()=>{$('#dlg').close();setTimeout(()=>printActa(id),260)};f.querySelector('#acNul')&&(f.querySelector('#acNul').onclick=()=>confirmDel('Se quitarán las validaciones de los dos equipos y el acta volverá a quedar pendiente.',()=>aUpd(id,{vh:firebase.firestore.FieldValue.delete(),va:firebase.firestore.FieldValue.delete()},'Validaciones anuladas'),'Anular'))})}
+ <div class="row" style="gap:8px"><button type="button" class="pb" id="acPdf" style="flex:1">⬇ Descargar PDF</button><button type="button" class="gb" id="acSh" style="flex:1">↗ Compartir</button></div>${role==='super'&&(a.vh||a.va)?'<button type="button" class="gb db" id="acNul">Anular validaciones</button>':''}<div class="row"><span class="sp"></span><button class="gb" value="x" formnovalidate>Cerrar</button></div>`,()=>{},
+ f=>{let fp=null;const get=()=>fp||(fp=actaFile(id).catch(e=>{fp=null;throw e}));setTimeout(()=>get().catch(()=>{}),350);
+  const busy=(b,on,t)=>{b.disabled=on;if(t)b.textContent=t};
+  f.querySelector('#acPdf').onclick=async e=>{const b=e.currentTarget,t0=b.textContent;busy(b,true,'Preparando…');try{dlFile(await get());toast('Acta descargada')}catch(_){toast('No se pudo crear el PDF')}busy(b,false,t0)};
+  f.querySelector('#acSh').onclick=async e=>{const b=e.currentTarget,t0=b.textContent;busy(b,true,'Preparando…');try{await shareFile(await get())}catch(_){toast('No se pudo crear el PDF')}busy(b,false,t0)};f.querySelector('#acNul')&&(f.querySelector('#acNul').onclick=()=>confirmDel('Se quitarán las validaciones de los dos equipos y el acta volverá a quedar pendiente.',()=>aUpd(id,{vh:firebase.firestore.FieldValue.delete(),va:firebase.firestore.FieldValue.delete()},'Validaciones anuladas'),'Anular'))})}
 function printActa(id){const a=actas[id],x=a&&findA(a);if(!x)return;const{c,j,g,m}=x,st=aSt(a),T=id2=>esc(team(c,id2).name),cr=id2=>{const u=crestUrl(team(c,id2));return u?`<img src="${u}" alt="">`:''};
  const vb=s=>{const v=a['v'+s],cl=a['c'+s],tid=s==='h'?a.home:a.away;return `<div class="vb"><h3>${cr(tid)}${esc(clubOf(tid))}</h3>${v?(v.adm?`<span class="st a">✓ Validado por la administración</span><p><span>Validado por:</span> Administración LFI</p><p><span>Fecha y hora:</span> ${esc(tsL(v.at))}</p>${v.motivo?`<p><span>Motivo:</span> ${esc(v.motivo)}</p>`:''}${v.nota?`<div class="cm">«${esc(v.nota)}»</div>`:''}`:`<span class="st c">✓ Validado por el club</span><p><span>Validado por:</span> ${esc(v.nombre)} (entrenador/a)</p><p><span>Fecha y hora:</span> ${esc(tsL(v.at))}</p><p><span>Firma:</span> validación con cuenta personal en la app</p>`):`<span class="st p">⏳ Pendiente de validar</span>${cl?`<div class="cm">Reclamación de ${esc(cl.nombre)}: «${esc(cl.txt)}»</div>`:''}`}</div>`};
  $('#printA').innerHTML=`<div class="pa"><div class="top"><img src="logo.png" alt=""><div><h1>Acta del partido</h1><p>Liga de Fútbol Inclusivo · Temporada ${esc(c.season||'')}</p></div><div class="code">Nº de acta<b>${esc(('LFI-'+(c.season||'').replace(/\D/g,'').slice(-4)+'-'+m.id).toUpperCase())}</b><span class="okb2 ${st}">${{ok:'✓ ACTA VALIDADA',ad:'✓ ACTA VALIDADA',rc:'⚠ ACTA RECLAMADA',pv:'⏳ PENDIENTE DE VALIDAR'}[st]}</span></div></div>
@@ -1431,7 +1449,28 @@ function printActa(id){const a=actas[id],x=a&&findA(a);if(!x)return;const{c,j,g,
  <h2>Datos del partido</h2><table><tr><td>Competición</td><td>${esc(c.comp||'')} · ${esc(c.name)}</td></tr><tr><td>Jornada</td><td>${esc(jName(j))}${g.name?' ('+esc(g.name)+')':''}</td></tr><tr><td>Fecha</td><td>${esc(j.date?D(j.date).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/^./,x=>x.toUpperCase()):'—')}</td></tr><tr><td>Horario</td><td>${esc(m.time||'—')}${m.end?' – '+esc(m.end):''}</td></tr><tr><td>Instalación y campo</td><td>${esc([mPlace(m,g),m.field,j.venue].filter(Boolean).join(' · ')||'—')}</td></tr><tr><td>Resultado publicado</td><td>Administración LFI · ${esc(tsL(a.at))}</td></tr></table>
  <h2>Validación de los equipos</h2><div class="vg">${vb('h')}${vb('a')}</div>
  <div class="ft">Acta generada por la app de la LFI. Las validaciones digitales sustituyen a la firma en papel: cada una queda registrada con la cuenta personal, la fecha y la hora en que se hizo. Generada el ${esc(new Date().toLocaleString('es-ES'))}.</div></div>`;
- const t0=document.title;document.title='Acta '+team(c,a.home).name+' - '+team(c,a.away).name+' '+(j.date||'');setTimeout(()=>{window.print();document.title=t0},300)}
+ return ('Acta '+team(c,a.home).name+' - '+team(c,a.away).name+' '+(j.date||'')).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w .,()-]+/g,'').replace(/\s+/g,' ').trim()}
+// PDF del acta: se dibuja la hoja (#printA) con html2canvas y se mete como imagen en un PDF A4 hecho a mano.
+let h2cP=null;const loadH2C=()=>window.html2canvas?Promise.resolve():h2cP||(h2cP=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/html2canvas.min.js';s.onload=ok;s.onerror=()=>{h2cP=null;ko(new Error('html2canvas'))};document.head.appendChild(s)}));
+function jpgPdf(jpg,w,h){const W=595.28,H=841.89,M=28,k=Math.min((W-2*M)/w,(H-2*M)/h),dw=w*k,dh=h*k,f=n=>n.toFixed(2);
+ const enc=new TextEncoder(),parts=[],off=[];let len=0;const add=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+ const cs=`q ${f(dw)} 0 0 ${f(dh)} ${f((W-dw)/2)} ${f(H-M-dh)} cm /Im0 Do Q`;
+ add('%PDF-1.4\n%\xE2\xE3\n');
+ const obj=(n,body,stream)=>{off[n]=len;add(n+' 0 obj\n'+body);if(stream){add('\nstream\n');add(stream);add('\nendstream')}add('\nendobj\n')};
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`);
+ obj(4,`<< /Length ${cs.length} >>`,enc.encode(cs));
+ obj(5,`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`,jpg);
+ const x=len;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(off[n]).padStart(10,'0')+' 00000 n \n').join(''));
+ add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);return new Blob(parts,{type:'application/pdf'})}
+async function actaFile(id){const name=printActa(id);if(!name)throw new Error('acta');await loadH2C();const el=$('#printA');
+ el.classList.add('rnd');try{await Promise.all([...el.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+  const cv=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:794});
+  const b64=cv.toDataURL('image/jpeg',.92).split(',')[1],bin=atob(b64),jpg=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)jpg[i]=bin.charCodeAt(i);
+  return new File([jpgPdf(jpg,cv.width,cv.height)],name+'.pdf',{type:'application/pdf'})}finally{el.classList.remove('rnd')}}
+function dlFile(fl){const u=URL.createObjectURL(fl),a=document.createElement('a');a.href=u;a.download=fl.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function shareFile(fl){if(navigator.canShare&&navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl],title:fl.name.replace(/\.pdf$/,'')})}catch(e){if(e.name==='NotAllowedError')toast('Pulsa otra vez Compartir');else if(e.name!=='AbortError')toast('No se pudo compartir')}}
+ else{dlFile(fl);toast('Este navegador no permite compartir archivos: se ha descargado el PDF')}}
 
 // --- gestión de cuentas (solo administración total)
 function vCuentas(){if(role!=='super')return `<a class="back" href="#inicio">← Inicio</a><p class="empty">Solo la administración total puede gestionar las cuentas.</p>`;
@@ -1467,13 +1506,15 @@ async function crearAcceso(em){const app=firebase.apps.find(x=>x.name==='aux')||
  catch(e){if(e.code!=='auth/email-already-in-use')throw e;await au.sendPasswordResetEmail(em);return{reset:true}}
  await db.doc('claves/'+em).set({pw,at:firebase.firestore.FieldValue.serverTimestamp()});return{pw}}
 const appUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'');
-function waClave(em,nombre,pw,rol){const body=`*Tu acceso a la app de la LFI*\n\nHola${nombre?' '+nombre:''}:\n\nYa tienes cuenta de ${rol==='entrenador'?'entrenador/a':'anotador/a'} en la app de la Liga de Fútbol Inclusivo.\n\n1. Abre la app: ${appUrl()}\n2. Ve a ⚙ (arriba a la derecha) › Acceder con cuenta.\n3. Entra con estos datos:\n   Email: ${em}\n   Contraseña: ${pw}\n\n${rol==='entrenador'?'En «Mis actas» verás los partidos de tu equipo pendientes de validar.':'Desde el Panel de partido podrás poner los resultados de los partidos que tengas asignados.'}\n\nSi quieres cambiar la contraseña, en la pantalla de acceso pulsa «¿Primera vez o has olvidado la contraseña?».\n\nUn saludo,\nAdministración LFI`;const u='https://wa.me/?text='+encodeURIComponent(body);if(!window.open(u,'_blank','noopener'))location.href=u}
+function waClave(em,nombre,pw,rol){const b64=btoa(unescape(encodeURIComponent(em+'\n'+pw))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),link=appUrl()+'#entrar='+b64;
+ const body=`*Tu acceso a la app de la LFI*\n\nHola${nombre?' '+nombre:''}:\n\nYa tienes cuenta de ${rol==='entrenador'?'entrenador/a':'anotador/a'} en la app de la Liga de Fútbol Inclusivo.\n\n👉 *Entra con este enlace* (tus datos se rellenan solos, solo tienes que pulsar «Entrar»):\n${link}\n\nTus datos, por si tienes que escribirlos a mano (⚙ arriba a la derecha › Acceder con cuenta):\nEmail:\n\`\`\`${em}\`\`\`\nContraseña:\n\`\`\`${pw}\`\`\`\n\n${rol==='entrenador'?'En «Mis actas» verás los partidos de tu equipo pendientes de validar.':'Desde el Panel de partido podrás poner los resultados de los partidos que tengas asignados.'}\n\nSi quieres cambiar la contraseña, en la pantalla de acceso pulsa «¿Primera vez o has olvidado la contraseña?».\n\nUn saludo,\nAdministración LFI`;const u='https://wa.me/?text='+encodeURIComponent(body);if(!window.open(u,'_blank','noopener'))location.href=u}
 function pwDlg(){if(!authU)return;
- openDlg(`<h3>Cambiar mi contraseña</h3><label>Contraseña actual<input name="c" type="password" autocomplete="current-password" required></label><label>Contraseña nueva<input name="n" type="password" autocomplete="new-password" minlength="8" required></label><label>Repite la contraseña nueva<input name="r" type="password" autocomplete="new-password" minlength="8" required></label><p class="sub" style="margin:0;font-size:14px">Mínimo 8 caracteres.</p>${btns('Cambiar contraseña')}`,
- fd=>{const c=fd.get('c'),n=String(fd.get('n')||''),r=fd.get('r');if(n.length<8){toast('La contraseña nueva debe tener al menos 8 caracteres');return false}if(n!==r){toast('Las contraseñas nuevas no coinciden');return false}
+ openDlg(`<h3>Cambiar mi contraseña</h3><label>Contraseña actual<input name="c" type="password" autocomplete="current-password" required></label><div class="row w" style="margin-top:-6px"><span class="sub" style="font-size:14px">¿No recuerdas tu contraseña actual?</span><button class="gb mini" value="rs" formnovalidate>✉ Restablecer por correo</button></div><label>Contraseña nueva<input name="n" type="password" autocomplete="new-password" minlength="8" required></label><label>Repite la contraseña nueva<input name="r" type="password" autocomplete="new-password" minlength="8" required></label><p class="sub" style="margin:0;font-size:14px">Mínimo 8 caracteres.</p>${btns('Cambiar contraseña')}`,
+ (fd,a)=>{if(a==='rs'){const em=authU.email||'';firebase.auth().languageCode='es';firebase.auth().sendPasswordResetEmail(em).then(()=>toast('Te hemos enviado un correo a '+em+' para elegir una contraseña nueva')).catch(e=>toast('No se pudo enviar el correo: '+e.message));return}
+  const c=fd.get('c'),n=String(fd.get('n')||''),r=fd.get('r');if(n.length<8){toast('La contraseña nueva debe tener al menos 8 caracteres');return false}if(n!==r){toast('Las contraseñas nuevas no coinciden');return false}
   const u=firebase.auth().currentUser;if(!u)return;
   u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,c)).then(()=>u.updatePassword(n)).then(()=>{toast('Contraseña cambiada');db.doc('claves/'+(u.email||'').toLowerCase()).delete().catch(()=>{})})
-   .catch(e=>toast(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password'?'La contraseña actual no es correcta':e.code==='auth/weak-password'?'La contraseña nueva es demasiado débil':'No se pudo cambiar: '+e.message))})}
+   .catch(e=>toast(e.code==='auth/invalid-credential'||e.code==='auth/wrong-password'?'La contraseña actual no es correcta. Si no la recuerdas, pulsa «Restablecer por correo»':e.code==='auth/weak-password'?'La contraseña nueva es demasiado débil':'No se pudo cambiar: '+e.message))})}
 function claveDlg(em){const a=cuentas[em];if(!a)return;
  openDlg(`<h3>Datos de acceso</h3><p class="sub" style="margin:-8px 0 0" data-nt>${esc(a.nombre||'')} · ${esc(em)}</p><div id="clB"><p class="sub">Cargando…</p></div><div class="row"><span class="sp"></span><button class="gb" value="x" formnovalidate>Cerrar</button></div>`,()=>{},
  async f=>{const box=f.querySelector('#clB');let pw='';try{const d=await db.doc('claves/'+em).get();pw=d.exists?d.data().pw:''}catch(e){box.innerHTML='<p class="sub">No se pudo leer la contraseña. Revisa que las reglas de Firebase estén actualizadas.</p>';return}
@@ -1495,6 +1536,7 @@ if(window.firebase&&window.LFI_FIREBASE&&LFI_FIREBASE.apiKey&&!/PEGA/.test(LFI_F
   const r=await detectRole(u);if(authU!==u)return;roleLoading=false;role=r.role;acct=r.acct||null;
   if(role==='super'||role==='anotador'){const was=user;user=u;if(!was)edit=ls.get('lfi-edit','1')!=='0'}else{user=null;edit=false}
   if(!role)toast('Esta cuenta aún no tiene permisos en la app');subCuentas();render();actaSync()});
+ openLoginLink(loginPre);
  db.collection('actas').onSnapshot({includeMetadataChanges:true},q=>{const n={};q.docs.forEach(d=>n[d.id]={...d.data(),id:d.id});actas=n;if(!q.metadata.fromCache)actasOk=true;actaErr='';actaSync();if(!$('#dlg').open)render()},e=>{actaErr=e.code||e.message||'error';render()});
  snapTo('teams',n=>teams=n);snapTo('cats',n=>{cats=n;diffMatches();actaSync()});
  db.collection('meta').onSnapshot(q=>{const n={};let site={};q.docs.forEach(d=>{if(d.id==='site')site=d.data();else if(d.id.startsWith('ad-'))n[d.id.slice(3)]={...d.data(),id:d.id.slice(3)}});meta=site;ads=n;if(!q.metadata.fromCache||q.docs.length)metaReady=true;diffNotices();if(!$('#dlg').open)render()},()=>{metaReady=true});
