@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="20261216205750">
+<meta name="lfi-build" content="20261216200141">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -1396,7 +1396,7 @@ function claimDlg(id,s){const a=actas[id];if(!a)return;
 const MOTIVOS=['El entrenador se quedó sin batería o sin móvil','No asistió ningún entrenador con cuenta','El equipo no ha validado a tiempo','Otro motivo'];
 function admValDlg(id){const a=actas[id],x=a&&findA(a);if(!x)return;const miss=['h','a'].filter(s=>!a['v'+s]);
  openDlg(`<h3>Validar como administración</h3><p class="sub" style="margin:-8px 0 0" data-nt>${esc(team(x.c,a.home).name)} ${esc(a.gh)} - ${esc(a.ga)} ${esc(team(x.c,a.away).name)}</p>
- <fieldset><legend>En nombre de</legend>${miss.map((s,i)=>`<label class="ck"><input type="checkbox" name="s" value="${s}" ${i===0||miss.length===1?'checked':''}> <span data-nt>${esc(clubOf(s==='h'?a.home:a.away))}</span></label>`).join('')}</fieldset>
+ <fieldset><legend>En nombre de</legend>${miss.map(s=>`<label class="ck"><input type="checkbox" name="s" value="${s}" checked> <span data-nt>${esc(clubOf(s==='h'?a.home:a.away))}</span></label>`).join('')}</fieldset>
  <fieldset><legend>Motivo</legend>${MOTIVOS.map((t,i)=>`<label class="ck"><input type="radio" name="mo" value="${esc(t)}" ${i?'':'checked'}> ${esc(t)}</label>`).join('')}</fieldset>
  <label>Comentario para el acta<textarea name="n" rows="3" maxlength="500" placeholder="Ej.: el entrenador se quedó sin batería y confirmó el resultado de palabra."></textarea></label><p class="sub" style="margin:0;font-size:14px">En el acta figurará «Validado por la administración», con el motivo y el comentario.</p>${btns('Validar')}`,
  fd=>{const ss=fd.getAll('s');if(!ss.length){toast('Elige al menos un equipo');return false}const v={adm:true,nombre:'Administración LFI',motivo:fd.get('mo')||'',nota:String(fd.get('n')||'').trim(),at:firebase.firestore.FieldValue.serverTimestamp()},p={};ss.forEach(s=>{p['v'+s]=v;p['c'+s]=firebase.firestore.FieldValue.delete()});aUpd(id,p,'Acta validada por la administración')})}
