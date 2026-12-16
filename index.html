@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="20261216200141">
+<meta name="lfi-build" content="202612162035">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -420,7 +420,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Math.random().toString(36).slice(2,9);
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const COLORS=['#1f4fbf','#b3262e','#0b5fb0','#7b3fb5','#d9771b','#127a86','#333d47','#b8237a'];
-let locOpen=false,plainM=false,meta={},lang=ls.get('lfi-lang','es'),cats={},teams={},db=null,user=null,authU=null,role=null,acct=null,actas={},actasOk=false,cuentas={},edit=false,locSel=0,season=ls.get('lfi-s',''),comp=ls.get('lfi-c',''),selCat=ls.get('lfi-cat',''),tab='tabla',jCat='',fav=ls.get('lfi-fav2','');
+let locOpen=false,plainM=false,meta={},lang=ls.get('lfi-lang','es'),cats={},teams={},db=null,user=null,authU=null,role=null,roleLoading=false,acct=null,actas={},actasOk=false,cuentas={},edit=false,locSel=0,season=ls.get('lfi-s',''),comp=ls.get('lfi-c',''),selCat=ls.get('lfi-cat',''),tab='tabla',jCat='',fav=ls.get('lfi-fav2','');
 const toast=t=>{const e=$('#toast');e.textContent=tx(t);e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
 const D=d=>new Date(d+'T12:00');
 const today=(()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`})();
@@ -1127,7 +1127,7 @@ function installDlg(tab){const os=tab||(osName()==='other'?'android':osName());
   f.querySelector('#instCopy')&&(f.querySelector('#instCopy').onclick=()=>navigator.clipboard?.writeText(SITE).then(()=>toast('Enlace copiado: pégalo en Safari'),()=>toast(SITE)))})}
 
 // --- idioma (castellano / valenciano)
-const VA={"¿Organizas, anotas o entrenas?":"Organitzes, anotes o entrenes?","Entra con la cuenta que te ha dado la administración. El público no necesita cuenta.":"Entra amb el compte que t'ha donat l'administració. El públic no necessita compte.","Sin permisos":"Sense permisos","Organización":"Organització","Editar resultados desde la app":"Editar resultats des de l'app","Actas":"Actes","Cuentas y permisos":"Comptes i permisos","Anotadores y entrenadores":"Anotadors i entrenadors","Estadísticas de la app":"Estadístiques de l'app","Mi trabajo":"La meua faena","Tus partidos y descarga de actas":"Els teus partits i descàrrega d'actes","Mis actas":"Les meues actes","Todo validado":"Tot validat","Preferencias":"Preferències","App":"App","Sesión":"Sessió","Cambiar mi contraseña":"Canviar la meua contrasenya","LFI · Fútbol para todos":"LFI · Futbol per a tots","Acceder con cuenta":"Accedir amb compte","Esta cuenta aún no tiene permisos. Pide a la administración que te dé de alta.":"Aquest compte encara no té permisos. Demana a l'administració que et done d'alta.",'Fútbol para todos':'Futbol per a tots','Inicio':'Inici','Calendario':'Calendari','Categorías':'Categories','Mi equipo':'El meu equip','Cargando la liga…':'Carregant la lliga…',
+const VA={"¿Organizas, anotas o entrenas?":"Organitzes, anotes o entrenes?","Entra con la cuenta que te ha dado la administración. El público no necesita cuenta.":"Entra amb el compte que t'ha donat l'administració. El públic no necessita compte.","Sin permisos":"Sense permisos","Comprobando permisos…":"Comprovant permisos…","Organización":"Organització","Editar resultados desde la app":"Editar resultats des de l'app","Actas":"Actes","Cuentas y permisos":"Comptes i permisos","Anotadores y entrenadores":"Anotadors i entrenadors","Estadísticas de la app":"Estadístiques de l'app","Mi trabajo":"La meua faena","Tus partidos y descarga de actas":"Els teus partits i descàrrega d'actes","Mis actas":"Les meues actes","Todo validado":"Tot validat","Preferencias":"Preferències","App":"App","Sesión":"Sessió","Cambiar mi contraseña":"Canviar la meua contrasenya","LFI · Fútbol para todos":"LFI · Futbol per a tots","Acceder con cuenta":"Accedir amb compte","Esta cuenta aún no tiene permisos. Pide a la administración que te dé de alta.":"Aquest compte encara no té permisos. Demana a l'administració que et done d'alta.",'Fútbol para todos':'Futbol per a tots','Inicio':'Inici','Calendario':'Calendari','Categorías':'Categories','Mi equipo':'El meu equip','Cargando la liga…':'Carregant la lliga…',
 '¡Nos vemos en el campo!':'Ens veiem al camp!','Consulta tus partidos y sigue a tu equipo.':'Consulta els teus partits i segueix el teu equip.','Liga de Fútbol Inclusivo':'Lliga de Futbol Inclusiu',
 'Próxima jornada':'Pròxima jornada','Última jornada':'Última jornada','Ver jornada →':'Veure jornada →','Aún no hay jornadas en esta competición.':'Encara no hi ha jornades en esta competició.','Aún no hay jornadas':'Encara no hi ha jornades','El calendario se publicará pronto.':'El calendari es publicarà prompte.',
 'En juego ahora':'En joc ara','● En juego':'● En joc','En juego':'En joc','◷ Pendiente':'◷ Pendent','Pendiente':'Pendent','Finalizado':'Finalitzat','◷ Próxima jornada':'◷ Pròxima jornada','Disputada':'Disputada',
@@ -1263,10 +1263,16 @@ addEventListener('hashchange',()=>{jCat='';locSel=0;render();scrollTo(0,0)});
 function full(){return edit&&role==='super'}
 // el anotador solo edita los partidos que tiene asignados y que aún no tienen ninguna validación en el acta
 function canScore(m,c){if(!edit)return false;if(role==='super')return true;if(role!=='anotador'||!m)return false;if(!(m.sk||[]).includes(acct?.aid))return false;const a=c&&actas[actaId(c,m)];return !(a&&(a.vh||a.va))}
-async function detectRole(u){const k='lfi-role-'+u.uid,em=(u.email||'').toLowerCase();
- try{const d=await db.doc('cuentas/'+em).get();if(d.exists){const a=d.data();if(a.rol==='anotador'||a.rol==='entrenador'){const r={role:a.rol,acct:{...a,email:em}};ls.set(k,JSON.stringify(r));return r}}}catch(e){}
- try{await db.collection('appstats').limit(1).get();const r={role:'super'};ls.set(k,JSON.stringify(r));return r}
- catch(e){if(e.code!=='permission-denied'){try{const r=JSON.parse(ls.get(k,'null'));if(r)return r}catch(_){}}}
+// Comprueba el rol. Justo al entrar, Firestore puede rechazar la primera lectura porque la sesión aún no
+// está lista (permission-denied pasajero): se reintenta con el token renovado antes de dar la cuenta por "sin permisos".
+async function detectRole(u){const k='lfi-role-'+u.uid,em=(u.email||'').toLowerCase(),cached=()=>{try{return JSON.parse(ls.get(k,'null'))}catch(_){return null}};
+ const once=async()=>{let denied=false;
+  try{const d=await db.doc('cuentas/'+em).get();if(d.exists){const a=d.data();if(a.rol==='anotador'||a.rol==='entrenador')return{role:a.rol,acct:{...a,email:em}}}}catch(e){if(e.code==='permission-denied')denied=true;else return{off:1}}
+  try{await db.collection('appstats').limit(1).get({source:'server'});return{role:'super'}}catch(e){if(e.code!=='permission-denied')return{off:1}}
+  return{none:1,denied}};
+ for(const w of [0,700,1800,4000]){if(w){await new Promise(r=>setTimeout(r,w));if(firebase.auth().currentUser?.uid!==u.uid)return cached()||{role:null};try{await u.getIdToken(true)}catch(_){}}
+  const r=await once();if(r.role){ls.set(k,JSON.stringify(r));return r}
+  if(r.off){const c=cached();if(c)return c}}
  ls.set(k,'');return{role:null}}
 let cuUnsub=null;
 function subCuentas(){if(role==='super'&&!cuUnsub){cuUnsub=db.collection('cuentas').onSnapshot(q=>{const n={};q.docs.forEach(d=>n[d.id]={...d.data(),email:d.id});cuentas=n;if(!$('#dlg').open)render()},()=>{})}
@@ -1330,8 +1336,8 @@ function actaHome(){
 function accountHTML(){
  const ini=e=>esc((e||'?').trim().charAt(0).toUpperCase());
  if(!authU)return `<div class="aj-cc pub"><b>¿Organizas, anotas o entrenas?</b><p>Entra con la cuenta que te ha dado la administración. El público no necesita cuenta.</p><button type="button" class="aj-ib" id="stIn">Acceder con cuenta</button></div>`;
- const rl=role==='super'?'Administración total':role==='anotador'?'Anotador':role==='entrenador'?'Entrenador':'Sin permisos',nm=acct?.nombre||'';
- return `<div class="aj-cc"><span class="aj-av" aria-hidden="true" data-nt>${ini(nm||authU.email)}</span><span class="aj-ci"><b data-nt>${esc(nm||authU.email||'')}</b>${nm?`<small data-nt>${esc(authU.email||'')}</small>`:''}<span class="aj-rl">${rl}</span>${role==='entrenador'&&acct?.club?` <span class="aj-rl" data-nt>${esc(acct.club)}</span>`:''}</span></div>${role?'':'<p class="sub" style="margin:0">Esta cuenta aún no tiene permisos. Pide a la administración que te dé de alta.</p>'}`}
+ const rl=role==='super'?'Administración total':role==='anotador'?'Anotador':role==='entrenador'?'Entrenador':roleLoading?'Comprobando permisos…':'Sin permisos',nm=acct?.nombre||'';
+ return `<div class="aj-cc"><span class="aj-av" aria-hidden="true" data-nt>${ini(nm||authU.email)}</span><span class="aj-ci"><b data-nt>${esc(nm||authU.email||'')}</b>${nm?`<small data-nt>${esc(authU.email||'')}</small>`:''}<span class="aj-rl">${rl}</span>${role==='entrenador'&&acct?.club?` <span class="aj-rl" data-nt>${esc(acct.club)}</span>`:''}</span></div>${role||roleLoading?'':'<p class="sub" style="margin:0">Esta cuenta aún no tiene permisos. Pide a la administración que te dé de alta.</p>'}`}
 function stRow(o){const tag=o.href?'a':'button',at=o.href?`href="#${o.href}"`:'type="button"';
  return `<${tag} class="str ${o.cls||''}" ${at} ${o.id?`id="${o.id}"`:''}><span class="ic" aria-hidden="true">${o.ic}</span><span class="tl">${o.t}${o.s?`<small>${o.s}</small>`:''}</span>${o.bd?`<span class="bd">${o.bd}</span>`:''}${o.v?`<span class="vl">${o.v}</span>`:''}${o.nc?'':'<span class="ch" aria-hidden="true">›</span>'}</${tag}>`}
 function stGroup(t,rows){rows=rows.filter(Boolean);return rows.length?`<section class="stg">${t?`<h4>${t}</h4>`:''}<div class="stl">${rows.join('')}</div></section>`:''}
@@ -1484,8 +1490,9 @@ if(window.firebase&&window.LFI_FIREBASE&&LFI_FIREBASE.apiKey&&!/PEGA/.test(LFI_F
  firebase.initializeApp(LFI_FIREBASE);db=firebase.firestore();
  try{db.settings({ignoreUndefinedProperties:true})}catch(e){}
  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
- firebase.auth().onAuthStateChanged(async u=>{authU=u;if(!u){user=null;role=null;acct=null;edit=false;subCuentas();render();return}
-  const r=await detectRole(u);if(authU!==u)return;role=r.role;acct=r.acct||null;
+ firebase.auth().onAuthStateChanged(async u=>{authU=u;if(!u){roleLoading=false;user=null;role=null;acct=null;edit=false;subCuentas();render();return}
+  roleLoading=true;if(!role){try{const c=JSON.parse(ls.get('lfi-role-'+u.uid,'null'));if(c&&c.role){role=c.role;acct=c.acct||null}}catch(_){}}render();
+  const r=await detectRole(u);if(authU!==u)return;roleLoading=false;role=r.role;acct=r.acct||null;
   if(role==='super'||role==='anotador'){const was=user;user=u;if(!was)edit=ls.get('lfi-edit','1')!=='0'}else{user=null;edit=false}
   if(!role)toast('Esta cuenta aún no tiene permisos en la app');subCuentas();render();actaSync()});
  db.collection('actas').onSnapshot({includeMetadataChanges:true},q=>{const n={};q.docs.forEach(d=>n[d.id]={...d.data(),id:d.id});actas=n;if(!q.metadata.fromCache)actasOk=true;actaErr='';actaSync();if(!$('#dlg').open)render()},e=>{actaErr=e.code||e.message||'error';render()});
