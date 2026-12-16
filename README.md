@@ -10,7 +10,8 @@ App web móvil de la Liga de Fútbol Inclusivo. El público la abre desde el nav
 ## Cuentas y actas digitales
 
 - **Administración total** (el email de las reglas): puede hacerlo todo. Gestiona las cuentas en ⚙ › Cuentas y permisos.
-- **Anotadores**: solo ponen resultados (goles, empezar y finalizar partidos) y descargan actas. Se pueden asignar a partidos concretos o a campos de una jornada («👤 Asignar anotadores»). Un anotador solo edita los partidos que tiene asignados y mientras su acta no tenga ninguna validación.
+- **Organizadores** (rol interno `anotador`): solo ponen resultados (goles, empezar y finalizar partidos) y descargan actas. Se pueden asignar a partidos concretos o a campos de una jornada («👤 Asignar organizadores»). Un organizador solo edita los partidos que tiene asignados y mientras su acta no tenga ninguna validación.
+- En las actas, el resultado publicado y las validaciones de la administración salen como «Nombre (Organizador)». La administración total pone su nombre en ⚙ › Tu nombre en las actas.
 - **Entrenadores**: varios por club, cada uno con los equipos que puede validar. Validan o reclaman el acta de sus partidos desde «Mis actas».
 - Al crear una cuenta, la persona recibe un email de Firebase para elegir su contraseña.
 - Actas: se activan en 📝 Actas indicando desde qué fecha se piden. Cada partido finalizado queda «Pendiente de validar» hasta que valida un entrenador de cada club. La administración puede validar en nombre de un club como último recurso, con motivo y comentario, y eso figura en el acta. También puede validar de una vez todas las pendientes de una jornada (por ejemplo, «Acta realizada en papel»). Si se corrige el resultado, las validaciones se reinician. El acta se descarga en PDF (imprimir › Guardar como PDF).
