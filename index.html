@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="20261216192848">
+<meta name="lfi-build" content="20261216195634">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -480,8 +480,8 @@ function matchHTML(c,j,g,m,ac){
  const p=played(m),lv=isLive(m),hw=p&&+m.hs>+m.as,aw=p&&+m.as>+m.hs,meta=[m.time?(m.time+(m.end?'–'+m.end:'')):'',m.field].filter(Boolean).map(esc).join(' · ');
  const inner=`<span class="tn h ${hw?'win':''}">${esc(team(c,m.home).name)}${badge(c,m.home)}</span><span class="sc ${p?'':lv?'lv':'p'}">${lv?`<i class="dot"></i>${esc(m.hs??0)} - ${esc(m.as??0)}`:p?esc(m.hs)+' - '+esc(m.as):'vs'}</span><span class="tn ${aw?'win':''}">${badge(c,m.away)}${esc(team(c,m.away).name)}</span>${lv?`<span class="mm live">● En juego${m.t0?' · ':''}${clkHTML(m)}</span>`:meta?`<span class="mm">${meta}</span>`:''}${ac&&p?actaTag(actaOf(c,m),1):''}`;
  const k=`${esc(c.id)}|${esc(j.id)}|${esc(g.id)}|${esc(m.id)}`;
- if(canScore(m)&&lv)return `<div class="lvbox"><button class="m" data-m="${k}" aria-label="Editar partido">${inner}</button><div class="qk"><span><button data-q="${k}|hs|-1" aria-label="Quitar gol local">−</button><button data-q="${k}|hs|1" aria-label="Gol local">+ Gol</button></span><button class="fin" data-fin="${k}">Finalizar</button><span><button data-q="${k}|as|1" aria-label="Gol visitante">+ Gol</button><button data-q="${k}|as|-1" aria-label="Quitar gol visitante">−</button></span></div></div>`;
- return (full()||canScore(m))?`<button class="m" data-m="${esc(c.id)}|${esc(j.id)}|${esc(g.id)}|${esc(m.id)}" aria-label="Editar partido">${inner}</button>`:plainM?`<div class="m">${inner}</div>`:`<button class="m" data-mv="${k}" aria-label="Ver partido: compartir o añadir al calendario">${inner}</button>`;
+ if(canScore(m,c)&&lv)return `<div class="lvbox"><button class="m" data-m="${k}" aria-label="Editar partido">${inner}</button><div class="qk"><span><button data-q="${k}|hs|-1" aria-label="Quitar gol local">−</button><button data-q="${k}|hs|1" aria-label="Gol local">+ Gol</button></span><button class="fin" data-fin="${k}">Finalizar</button><span><button data-q="${k}|as|1" aria-label="Gol visitante">+ Gol</button><button data-q="${k}|as|-1" aria-label="Quitar gol visitante">−</button></span></div></div>`;
+ return (full()||canScore(m,c))?`<button class="m" data-m="${esc(c.id)}|${esc(j.id)}|${esc(g.id)}|${esc(m.id)}" aria-label="Editar partido">${inner}</button>`:plainM?`<div class="m">${inner}</div>`:`<button class="m" data-mv="${k}" aria-label="Ver partido: compartir o añadir al calendario">${inner}</button>`;
 }
 const jName=j=>j.title||('Jornada '+j.n);
 const jCard=(j,cs)=>{const d=j.date?D(j.date):null;return `<a class="jc" href="#jornada-${esc(j.id)}"><span class="dt">${d?`<b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(lang==='va'?'ca-ES':'es-ES',{month:'short'}).replace('.','').toUpperCase())}</span>`:'<b>?</b><span>FECHA</span>'}</span><span class="ji"><b>${esc(jName(j))}${j.venue?' en '+esc(j.venue):''}</b><span>${esc(j.addr||j.venue||'Sede por confirmar')}</span><span>${esc(catsTxt(cs||j.cats))}</span></span><span class="chev" aria-hidden="true">›</span></a>`};
@@ -547,7 +547,7 @@ function vJornada(id){
   return ps.map(pl=>`<div class="psec">${pl?plLink(pl):'<span class="phd">Instalación por confirmar</span>'}${ms.filter(m=>mPlace(m,g)===pl).map(m=>matchHTML(c,cj,g,m,1)).join('')}</div>`).join('')};
  const single=gs.length===1;
  h+=gs.length?gs.map(g=>`<section class="grp card"><div class="gh"><div class="sp"><h3>${single&&!full()?'Partidos':esc(g.name)}</h3></div>${full()?`<button class="gb" data-am="${esc(g.id)}">+ Partido</button><button class="gb" data-eg="${esc(g.id)}">Editar</button>`:''}</div>${(g.matches||[]).length?byPlace(g):'<p class="empty">Sin partidos.</p>'}${(g.teams||[]).length>2&&!g.noTable?`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mut);font-weight:600;padding:8px 0">Clasificación ${single?'de la jornada':'del grupo'}</summary>${tableHTML(c,table(c,g.teams,g.matches||[]),'')}</details>`:''}</section>`).join(''):'<p class="empty">Los partidos de esta división aún no están publicados.</p>';
- if(full()&&gs.length)h+='<p class="foot">Toca un partido para poner la hora, el campo o el resultado.</p>';else if(edit&&gs.length)h+='<p class="foot">Puedes tocar los partidos que tienes asignados para poner el resultado.</p>';
+ if(full()&&gs.length)h+='<p class="foot">Toca un partido para poner la hora, el campo o el resultado.</p>';else if(edit&&gs.length)h+='<p class="foot">Puedes tocar los partidos que tienes asignados (y sin acta validada) para poner el resultado.</p>';
  return h;
 }
 function vEquipo(){
@@ -1019,10 +1019,10 @@ function vPanel(){if(!edit)return `<a class="back" href="#inicio">← Inicio</a>
  const js=compJornadas(),j=js.find(x=>(x.date||'9999')>=today)||js[js.length-1];if(!j)return '<p class="empty">Aún no hay jornadas</p>';
  const all=j.cats.flatMap(c=>{const cj=(c.jornadas||[]).find(x=>x.id===j.id);return(cj?.groups||[]).flatMap(g=>(g.matches||[]).map(m=>({c,j:cj,g,m,k:`${c.id}|${cj.id}|${g.id}|${m.id}`})))}).sort((a,b)=>(a.m.time||'').localeCompare(b.m.time||'')||(a.m.field||'').localeCompare(b.m.field||''));
  const places=[...new Set(all.map(x=>mPlace(x.m,x.g)).filter(Boolean))];if(pnPlace&&!places.includes(pnPlace))pnPlace='';
- const l=all.filter(x=>(!pnPlace||mPlace(x.m,x.g)===pnPlace)&&canScore(x.m)),live=l.filter(x=>isLive(x.m)),next=l.filter(x=>mStatus(x.m)==='pending'),done=l.filter(x=>played(x.m)).reverse();
+ const l=all.filter(x=>(!pnPlace||mPlace(x.m,x.g)===pnPlace)&&canScore(x.m,x.c)),live=l.filter(x=>isLive(x.m)),next=l.filter(x=>mStatus(x.m)==='pending'),done=l.filter(x=>played(x.m)).reverse();
  const info=x=>`${esc(x.m.time||'')} · ${esc([mPlace(x.m,x.g),x.m.field].filter(Boolean).join(' · '))} · ${esc(divShort(x.c.name))} Div.`;
  const tname=(x,id)=>`<span class="dzt">${badge(x.c,id)}<b data-nt>${esc(team(x.c,id).name)}</b></span>`;
- let h=`<a class="back" href="#inicio">← Inicio</a><div class="ey">${role==='anotador'?'Anotador':'Organizador'} · ${esc(jName(j))}</div><h1 class="tt">Panel de partido</h1>${role==='anotador'?'<p class="sub">Solo ves los partidos que tienes asignados (y los que no tienen a nadie asignado).</p>':''}<p class="sub">${esc(longD(j.date))}${j.venue?' · '+esc(j.venue):''}</p>`;
+ let h=`<a class="back" href="#inicio">← Inicio</a><div class="ey">${role==='anotador'?'Anotador':'Organizador'} · ${esc(jName(j))}</div><h1 class="tt">Panel de partido</h1>${role==='anotador'?'<p class="sub">Solo ves los partidos que tienes asignados y que aún no tienen el acta validada.</p>':''}<p class="sub">${esc(longD(j.date))}${j.venue?' · '+esc(j.venue):''}</p>`;
  if(places.length>1)h+=`<div class="row w" style="margin:12px 0">${['',...places].map(p=>`<button class="chip ${p===pnPlace?'on':''}" data-pp="${esc(p)}">${p?esc(p):'Todas'}</button>`).join('')}</div>`;
  h+=`<button class="ob" id="pnUndo" style="width:100%;margin:6px 0 0" ${undoStack.length?'':'disabled'}>↶ Deshacer${undoStack.length?': '+esc(undoStack[undoStack.length-1].label):''}</button>`;
  h+=`<h2 class="sec"><i class="dot"></i> En juego (${live.length})</h2>`+(live.length?live.map(x=>`<section class="card dzl"><p class="dzi">${info(x)}</p>${x.m.t0?`<div class="dzclk">⏱ ${clkHTML(x.m)}</div>`:''}<div class="dzg">
@@ -1261,7 +1261,8 @@ addEventListener('hashchange',()=>{jCat='';locSel=0;render();scrollTo(0,0)});
 // --- cuentas por niveles y actas digitales
 // Niveles: super (administración total), anotador (solo resultados de sus partidos) y entrenador (valida actas de sus equipos).
 function full(){return edit&&role==='super'}
-function canScore(m){if(!edit)return false;if(role==='super')return true;if(role!=='anotador')return false;const sk=(m&&m.sk)||[];return !sk.length||sk.includes(acct?.aid)}
+// el anotador solo edita los partidos que tiene asignados y que aún no tienen ninguna validación en el acta
+function canScore(m,c){if(!edit)return false;if(role==='super')return true;if(role!=='anotador'||!m)return false;if(!(m.sk||[]).includes(acct?.aid))return false;const a=c&&actas[actaId(c,m)];return !(a&&(a.vh||a.va))}
 async function detectRole(u){const k='lfi-role-'+u.uid,em=(u.email||'').toLowerCase();
  try{const d=await db.doc('cuentas/'+em).get();if(d.exists){const a=d.data();if(a.rol==='anotador'||a.rol==='entrenador'){const r={role:a.rol,acct:{...a,email:em}};ls.set(k,JSON.stringify(r));return r}}}catch(e){}
  try{await db.collection('appstats').limit(1).get();const r={role:'super'};ls.set(k,JSON.stringify(r));return r}
@@ -1272,12 +1273,12 @@ function subCuentas(){if(role==='super'&&!cuUnsub){cuUnsub=db.collection('cuenta
  else if(role!=='super'&&cuUnsub){cuUnsub();cuUnsub=null;cuentas={}}}
 const anotadores=()=>Object.values(cuentas).filter(a=>a.rol==='anotador').sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'','es'));
 function f_sk(){return role==='super'&&anotadores().length>0}
-function skField(m){if(!f_sk())return '';const sk=m?.sk||[];return `<fieldset><legend>Anotadores de este partido</legend>${anotadores().map(a=>`<label class="ck"><input type="checkbox" name="sk" value="${esc(a.aid)}" ${sk.includes(a.aid)?'checked':''}> <span data-nt>${esc(a.nombre||a.email)}</span></label>`).join('')}</fieldset><p class="sub" style="margin:-6px 0 0;font-size:14px">Si no marcas a nadie, cualquier anotador puede poner el resultado.</p>`}
+function skField(m){if(!f_sk())return '';const sk=m?.sk||[];return `<fieldset><legend>Anotadores de este partido</legend>${anotadores().map(a=>`<label class="ck"><input type="checkbox" name="sk" value="${esc(a.aid)}" ${sk.includes(a.aid)?'checked':''}> <span data-nt>${esc(a.nombre||a.email)}</span></label>`).join('')}</fieldset><p class="sub" style="margin:-6px 0 0;font-size:14px">Solo los anotadores marcados podrán poner el resultado, y solo mientras el acta no esté validada.</p>`}
 const skNames=m=>(m.sk||[]).map(id=>(anotadores().find(a=>a.aid===id)||{}).nombre).filter(Boolean);
 
 // marcador para anotadores: solo resultado y estado, sin tocar equipos, horas ni campos
 function scoreDlg(c,j,gid,mid){const g=j.groups.find(x=>x.id===gid),m=g&&(g.matches||[]).find(x=>x.id===mid);if(!m)return;
- if(!canScore(m)){toast('Este partido no lo tienes asignado');return}
+ if(!canScore(m,c)){toast((m.sk||[]).includes(acct?.aid)?'Este partido ya tiene el acta validada':'Este partido no lo tienes asignado');return}
  const hs=m.hs??0,as=m.as??0,pl=[mPlace(m,g),m.field].filter(Boolean).join(' · ');
  openDlg(`<h3>Resultado</h3><p class="sub" style="margin:-8px 0 0">${esc(c.name)}${m.time?' · '+esc(m.time):''}${pl?' · '+esc(pl):''}</p>
  <div class="sb">${['h','a'].map((k,i)=>`<div class="sbx"><span>${badge(c,i?m.away:m.home)}<span data-nt>${esc(team(c,i?m.away:m.home).name)}</span></span><div class="stp"><button type="button" data-d="${k}" data-v="-1" aria-label="Restar gol">−</button><output id="o${k}">${i?as:hs}</output><button type="button" data-d="${k}" data-v="1" aria-label="Sumar gol">+</button></div></div>`).join('')}</div>
@@ -1294,7 +1295,7 @@ function asgDlg(j){if(!j)return;const an=anotadores();if(!an.length){toast('Prim
  let sel=an[0].aid;
  const body=()=>`<fieldset><legend>Persona</legend>${an.map(a=>`<label class="ck"><input type="radio" name="who" value="${esc(a.aid)}" ${a.aid===sel?'checked':''}> <span data-nt>${esc(a.nombre||a.email)}</span></label>`).join('')}</fieldset>
  <fieldset><legend>Campos que lleva en esta jornada</legend>${ks.map(k=>{const l=all.filter(x=>key(x)===k),on=l.every(x=>(x.m.sk||[]).includes(sel));return `<label class="ck"><input type="checkbox" name="k" value="${esc(k)}" ${on?'checked':''}> <span data-nt>${esc(k)} (${l.length} partidos)</span></label>`}).join('')}</fieldset>`;
- openDlg(`<h3>Asignar anotadores</h3><p class="sub" style="margin:-8px 0 0">${esc(jName(j))}. Cada anotador solo podrá poner el resultado de los partidos que tenga asignados. Los partidos sin nadie asignado los puede anotar cualquiera. También puedes asignar partido a partido desde su ficha.</p><div id="asgB">${body()}</div>${btns('Guardar asignación')}`,
+ openDlg(`<h3>Asignar anotadores</h3><p class="sub" style="margin:-8px 0 0">${esc(jName(j))}. Cada anotador solo podrá poner el resultado de los partidos que tenga asignados, y solo mientras su acta no esté validada. También puedes asignar partido a partido desde su ficha.</p><div id="asgB">${body()}</div>${btns('Guardar asignación')}`,
  fd=>{const who=fd.get('who'),on=new Set(fd.getAll('k'));j.cats.forEach(c=>upJ(c,j.id,x=>({...x,groups:(x.groups||[]).map(g=>({...g,matches:(g.matches||[]).map(m=>{const s=new Set(m.sk||[]);on.has(key({m,g}))?s.add(who):s.delete(who);return{...m,sk:[...s]}})}))})));toast('Asignación guardada')},
  f=>{const hook=()=>f.querySelectorAll('[name=who]').forEach(r=>r.onchange=()=>{sel=r.value;f.querySelector('#asgB').innerHTML=body();trDom(f);hook()});hook()})}
 
@@ -1310,13 +1311,14 @@ const tsL=t=>t&&t.toDate?t.toDate().toLocaleString('es-ES',{day:'2-digit',month:
 const mySides=a=>['h','a'].filter(s=>(acct?.equipos||[]).includes(s==='h'?a.home:a.away));
 const clubOf=id=>(teams[id]&&(teams[id].club||teams[id].name))||team(null,id).name;
 const aList=()=>Object.values(actas).map(a=>({a,x:findA(a)})).filter(o=>o.x).sort((p,q)=>((q.x.j.date||'')+(q.x.m.time||'')).localeCompare((p.x.j.date||'')+(p.x.m.time||'')));
+let actaErr='';
 let syT=0;function actaSync(){clearTimeout(syT);syT=setTimeout(actaSync0,1500)}
 let syBusy=false;
 async function actaSync0(){if(syBusy||!db||!(role==='super'||role==='anotador')||!actasOk||!meta.actasDesde)return;syBusy=true;
  try{const want={},alive=new Set();Object.values(cats).forEach(c=>(c.jornadas||[]).forEach(j=>(j.groups||[]).forEach(g=>(g.matches||[]).forEach(m=>{if(!played(m))return;alive.add(actaId(c,m));if(j.date&&j.date>=meta.actasDesde)want[actaId(c,m)]={cid:c.id,jid:j.id,gid:g.id,mid:m.id,home:m.home,away:m.away,gh:+m.hs,ga:+m.as}}))));
   const same=(o,w)=>o&&o.home===w.home&&o.away===w.away&&o.gh===w.gh&&o.ga===w.ga;
   for(const[id,w]of Object.entries(want)){if(same(actas[id],w))continue;
-   try{await db.runTransaction(async t=>{const r=db.doc('actas/'+id),d=await t.get(r),o=d.exists?d.data():null;if(same(o,w))return;const n={...w,at:firebase.firestore.FieldValue.serverTimestamp()};if(o)n.rs=(+o.rs||0)+1;t.set(r,n)})}catch(e){}}
+   try{await db.runTransaction(async t=>{const r=db.doc('actas/'+id),d=await t.get(r),o=d.exists?d.data():null;if(same(o,w))return;const n={...w,at:firebase.firestore.FieldValue.serverTimestamp()};if(o)n.rs=(+o.rs||0)+1;t.set(r,n)})}catch(e){if(/permission/i.test(e.code||e.message||'')){actaErr='permission-denied';render();break}}}
   for(const id of Object.keys(actas))if(!alive.has(id)){try{await db.doc('actas/'+id).delete()}catch(e){}}}
  finally{syBusy=false}}
 
@@ -1347,10 +1349,12 @@ function vActas(){
  if(role==='super')h+=meta.actasDesde?`<p class="sub">Se piden actas de los partidos jugados desde el ${esc(fmtShort(meta.actasDesde))}. <button class="gb mini" id="acDesde">Cambiar</button> <a class="gb mini" href="#cuentas" style="text-decoration:none">👥 Cuentas</a></p>`
   :`<div class="card" style="margin-top:14px"><h3 style="font-size:18px">Activar las actas digitales</h3><p class="sub">Cuando un partido quede finalizado, su acta aparecerá como «Pendiente de validar» y los entrenadores de cada club podrán validarla desde la app.</p><label style="display:grid;gap:6px;font-weight:600;margin-top:10px">Pedir actas de los partidos desde<input type="date" id="acDate" value="${today}"></label><button class="pb" id="acOn" style="margin-top:12px">Activar</button></div>`;
  else if(!meta.actasDesde)h+='<p class="sub">La administración aún no ha activado las actas digitales.</p>';
+ if(actaErr&&(role==='super'||role==='anotador'))h+=`<div class="card" style="margin-top:14px;border-color:#e0605a"><b>⚠ Firebase no deja leer o crear las actas</b><p class="sub" style="margin:6px 0 0">${role==='super'?'Faltan las reglas nuevas: copia el archivo de reglas completo en Firebase › Firestore › Reglas y pulsa «Publicar». Después recarga la app y las actas aparecerán solas.':'Avisa a la administración: faltan las reglas nuevas en Firebase.'}</p></div>`;
  const L=aList();if(!L.length)return h+(meta.actasDesde?'<p class="empty">Aún no hay actas. Aparecen al finalizar los partidos.</p>':'');
  const js=[...new Map(L.map(o=>[o.x.j.id,o.x.j])).values()];if(!js.some(j=>j.id===acJ))acJ=js[0].id;
  const lj=L.filter(o=>o.x.j.id===acJ),cnt=s=>lj.filter(o=>s.includes(aSt(o.a))).length;
  h+=`<div class="row w" style="margin:14px 0 4px">${js.slice(0,6).map(j=>`<button class="chip ${j.id===acJ?'on':''}" data-acj="${esc(j.id)}">${esc(fmtShort(j.date))}</button>`).join('')}</div>`;
+ if(role==='super'&&lj.some(o=>!o.a.vh||!o.a.va))h+=`<button class="ob" id="acAll" style="width:100%;margin:4px 0 10px">✓ Validar como administración todas las pendientes de esta jornada</button>`;
  h+=`<div class="st"><div><b>${cnt(['ok','ad'])}</b><span>Validadas</span></div><div><b style="color:#d9a400">${cnt(['pv'])}</b><span>Pendientes</span></div><div><b style="color:#e0605a">${cnt(['rc'])}</b><span>Reclamadas</span></div></div>`;
  h+=`<div class="row w">${[['all','Todas'],['pv','Pendientes'],['rc','Reclamadas'],['ok','Validadas']].map(([k,t])=>`<button class="chip ${acF===k?'on':''}" data-acf="${k}">${t}</button>`).join('')}</div>`;
  const fl=lj.filter(o=>acF==='all'||(acF==='ok'?['ok','ad'].includes(aSt(o.a)):aSt(o.a)===acF));
@@ -1376,6 +1380,7 @@ function bindActas(){
  $$('[data-acv]').forEach(b=>b.onclick=()=>actaDlg(b.dataset.acv));$$('[data-acadm]').forEach(b=>b.onclick=()=>admValDlg(b.dataset.acadm));
  $$('[data-acres]').forEach(b=>b.onclick=()=>confirmDel('Se quitará la reclamación del acta. Si hay que cambiar el resultado, corrígelo en el partido: el acta volverá a quedar pendiente de validar.',()=>aUpd(b.dataset.acres,{ch:firebase.firestore.FieldValue.delete(),ca:firebase.firestore.FieldValue.delete()},'Reclamación resuelta'),'Quitar reclamación'));
  $$('[data-cval]').forEach(b=>b.onclick=()=>coachValDlg(...b.dataset.cval.split('|')));$$('[data-ccl]').forEach(b=>b.onclick=()=>claimDlg(...b.dataset.ccl.split('|')));
+ $('#acAll')&&($('#acAll').onclick=()=>admAllDlg(acJ));
  $('#acOn')&&($('#acOn').onclick=()=>{const d=$('#acDate').value||today;saveMeta({actasDesde:d});toast('Actas digitales activadas');actaSync()});
  $('#acDesde')&&($('#acDesde').onclick=()=>openDlg(`<h3>Actas digitales</h3><label>Pedir actas de los partidos desde<input type="date" name="d" value="${esc(meta.actasDesde||today)}" required></label>${btns('Guardar')}`,fd=>{saveMeta({actasDesde:fd.get('d')});actaSync()}));
 }
@@ -1395,6 +1400,12 @@ function admValDlg(id){const a=actas[id],x=a&&findA(a);if(!x)return;const miss=[
  <fieldset><legend>Motivo</legend>${MOTIVOS.map((t,i)=>`<label class="ck"><input type="radio" name="mo" value="${esc(t)}" ${i?'':'checked'}> ${esc(t)}</label>`).join('')}</fieldset>
  <label>Comentario para el acta<textarea name="n" rows="3" maxlength="500" placeholder="Ej.: el entrenador se quedó sin batería y confirmó el resultado de palabra."></textarea></label><p class="sub" style="margin:0;font-size:14px">En el acta figurará «Validado por la administración», con el motivo y el comentario.</p>${btns('Validar')}`,
  fd=>{const ss=fd.getAll('s');if(!ss.length){toast('Elige al menos un equipo');return false}const v={adm:true,nombre:'Administración LFI',motivo:fd.get('mo')||'',nota:String(fd.get('n')||'').trim(),at:firebase.firestore.FieldValue.serverTimestamp()},p={};ss.forEach(s=>{p['v'+s]=v;p['c'+s]=firebase.firestore.FieldValue.delete()});aUpd(id,p,'Acta validada por la administración')})}
+function admAllDlg(jid){const l=aList().filter(o=>o.x.j.id===jid&&(!o.a.vh||!o.a.va));if(!l.length)return;
+ openDlg(`<h3>Validar la jornada</h3><p class="sub" style="margin:-8px 0 0">Se validarán en nombre de la administración los ${l.length} partidos que aún tienen algún equipo sin validar. Las validaciones que ya hicieron los entrenadores se mantienen.</p>
+ <fieldset><legend>Motivo</legend>${['Acta realizada en papel',...MOTIVOS].map((t,i)=>`<label class="ck"><input type="radio" name="mo" value="${esc(t)}" ${i?'':'checked'}> ${esc(t)}</label>`).join('')}</fieldset>
+ <label>Comentario para el acta (opcional)<textarea name="n" rows="2" maxlength="500"></textarea></label>${btns('Validar '+l.length+' partidos')}`,
+ fd=>{const v={adm:true,nombre:'Administración LFI',motivo:fd.get('mo')||'',nota:String(fd.get('n')||'').trim(),at:firebase.firestore.FieldValue.serverTimestamp()},del=firebase.firestore.FieldValue.delete();
+  (async()=>{let ok=0;for(const{a}of l){const p={};['h','a'].forEach(s=>{if(!a['v'+s]){p['v'+s]=v;p['c'+s]=del}});try{await db.doc('actas/'+a.id).update(p);ok++}catch(e){}}toast(ok===l.length?`${ok} actas validadas`:`${ok} de ${l.length} actas validadas. Revisa las reglas de Firebase`);setTimeout(render,300)})()})}
 function vRows(a,c){const r=(ic,cls,t,sub)=>`<div class="vr"><span class="vi ${cls}">${ic}</span><div><b>${t}</b>${sub}</div></div>`;
  return r('✎','pb2','Resultado publicado',`<small>Administración LFI · ${esc(tsF(a.at))}${a.rs?' · corregido':''}</small>`)+['h','a'].map(s=>{const v=a['v'+s],cl=a['c'+s],nm=esc(clubOf(s==='h'?a.home:a.away));
   if(v&&v.adm)return r('✓','ad',`<span data-nt>${nm}</span> · por la administración`,`<small>Administración LFI · ${esc(tsF(v.at))}</small>${v.motivo?`<small>Motivo: ${esc(v.motivo)}</small>`:''}${v.nota?`<div class="cmt" data-nt>«${esc(v.nota)}»</div>`:''}`);
@@ -1421,7 +1432,7 @@ function vCuentas(){if(role!=='super')return `<a class="back" href="#inicio">←
  const row=a=>`<div class="cnt"><span class="av">${esc((a.nombre||a.email).split(/\s+/).map(w=>w.replace(/[^\p{L}]/gu,'')[0]).filter(Boolean).join('').slice(0,2).toUpperCase())}</span><div class="sp"><b data-nt>${esc(a.nombre||'')}</b><small data-nt>${esc(a.email)}${a.rol==='entrenador'?' · '+esc((a.equipos||[]).map(id=>team(null,id).name).join(', ')||'sin equipos'):''}</small></div><button class="gb mini" data-cuk="${esc(a.email)}" aria-label="Datos de acceso">🔑</button><button class="gb mini" data-cue="${esc(a.email)}">Editar</button></div>`;
  const all=Object.values(cuentas),an=anotadores(),ent=all.filter(a=>a.rol==='entrenador'),clubs=[...new Set(ent.map(a=>a.club||'Sin club'))].sort((a,b)=>a.localeCompare(b,'es'));
  let h=`<a class="back" href="#actas">← Actas</a><div class="ey">Administración total</div><h1 class="tt">Cuentas y permisos</h1><p class="sub">Cada persona entra con su propia cuenta. Al crearla, la app genera una contraseña que puedes enviarle por WhatsApp con el botón 🔑.</p>`;
- h+=`<h2 class="sec">Anotadores</h2><p class="sub" style="margin-top:-6px">Solo pueden poner resultados (goles, empezar y finalizar partidos) y descargar actas. No pueden editar partidos, equipos, avisos ni patrocinadores. Puedes asignarlos a partidos o campos desde cada jornada.</p><div class="card" style="margin-top:10px">${an.map(row).join('')||'<p class="sub" style="margin:0">Aún no hay anotadores.</p>'}<button class="ob" style="width:100%;margin-top:10px" data-cun="anotador">+ Añadir anotador</button></div>`;
+ h+=`<h2 class="sec">Anotadores</h2><p class="sub" style="margin-top:-6px">Solo pueden poner resultados (goles, empezar y finalizar partidos) y descargar actas. No pueden editar partidos, equipos, avisos ni patrocinadores. Solo editan los partidos que tengan asignados (desde cada jornada) y cuya acta no esté validada.</p><div class="card" style="margin-top:10px">${an.map(row).join('')||'<p class="sub" style="margin:0">Aún no hay anotadores.</p>'}<button class="ob" style="width:100%;margin-top:10px" data-cun="anotador">+ Añadir anotador</button></div>`;
  h+=`<h2 class="sec">Entrenadores</h2><p class="sub" style="margin-top:-6px">Validan las actas de los equipos que tengan asignados. Un club puede tener varias cuentas.</p>`;
  h+=clubs.map(cl=>{const l=ent.filter(a=>(a.club||'Sin club')===cl),t=Object.values(teams).find(t=>(t.club||t.name)===cl);return `<div class="card" style="margin-top:12px"><div class="cl">${t?badge(null,t.id):''}<h3 data-nt>${esc(cl)}</h3><span class="sp"></span><span class="tag">${l.length} ${l.length===1?'cuenta':'cuentas'}</span></div>${l.map(row).join('')}</div>`}).join('');
  h+=`<button class="ob s" style="width:100%;margin-top:12px" data-cun="entrenador">+ Añadir entrenador</button>`;
@@ -1477,7 +1488,7 @@ if(window.firebase&&window.LFI_FIREBASE&&LFI_FIREBASE.apiKey&&!/PEGA/.test(LFI_F
   const r=await detectRole(u);if(authU!==u)return;role=r.role;acct=r.acct||null;
   if(role==='super'||role==='anotador'){const was=user;user=u;if(!was)edit=ls.get('lfi-edit','1')!=='0'}else{user=null;edit=false}
   if(!role)toast('Esta cuenta aún no tiene permisos en la app');subCuentas();render();actaSync()});
- db.collection('actas').onSnapshot(q=>{const n={};q.docs.forEach(d=>n[d.id]={...d.data(),id:d.id});actas=n;if(!q.metadata.fromCache)actasOk=true;actaSync();if(!$('#dlg').open)render()},()=>{});
+ db.collection('actas').onSnapshot({includeMetadataChanges:true},q=>{const n={};q.docs.forEach(d=>n[d.id]={...d.data(),id:d.id});actas=n;if(!q.metadata.fromCache)actasOk=true;actaErr='';actaSync();if(!$('#dlg').open)render()},e=>{actaErr=e.code||e.message||'error';render()});
  snapTo('teams',n=>teams=n);snapTo('cats',n=>{cats=n;diffMatches();actaSync()});
  db.collection('meta').onSnapshot(q=>{const n={};let site={};q.docs.forEach(d=>{if(d.id==='site')site=d.data();else if(d.id.startsWith('ad-'))n[d.id.slice(3)]={...d.data(),id:d.id.slice(3)}});meta=site;ads=n;if(!q.metadata.fromCache||q.docs.length)metaReady=true;diffNotices();if(!$('#dlg').open)render()},()=>{metaReady=true});
  render();
