@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="lfi-build" content="202612162052">
+<meta name="lfi-build" content="202612162057">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>LFI · Fútbol para todos</title>
 <meta name="claude:search" content="App móvil de una liga de fútbol inclusivo con una base común de equipos y escudos que juegan en varias temporadas y competiciones, con estadísticas por temporada y totales. Incluye competiciones, categorías, jornadas con sede y fecha, grupos y partidos. Muestra la próxima jornada, el calendario por meses, clasificaciones y el seguimiento de un equipo favorito; en modo organizador se editan jornadas, grupos y resultados con un marcador de botones más y menos. Estilo verde con tarjetas blancas, barra de navegación inferior y modo oscuro.">
@@ -372,7 +372,7 @@ dialog .lck{opacity:.55;cursor:not-allowed;pointer-events:none}
 .av{width:38px;height:38px;border-radius:50%;background:var(--tint);color:var(--g);display:grid;place-items:center;font-weight:800;flex:none}
 .cl{display:flex;align-items:center;gap:10px;margin-bottom:4px}.cl h3{font-size:18px;font-weight:800}
 .mini{min-height:38px;padding:0 10px;border-radius:10px;font-size:13.5px;display:inline-flex;align-items:center;gap:4px}
-#printA{display:none}#printA.rnd{display:block;position:fixed;left:-10000px;top:0;width:794px;padding:36px 40px;box-sizing:border-box;background:#fff}
+#dlg:focus{outline:none}#printA{display:none}#printA.rnd{display:block;position:fixed;left:-10000px;top:0;width:794px;padding:36px 40px;box-sizing:border-box;background:#fff}
 @media print{body>*:not(#printA){display:none!important}body{background:#fff!important;zoom:1!important}#printA{display:block!important}}
 @page{size:A4;margin:12mm}
 #printA .pa{font:12.5px/1.45 Inter,system-ui,sans-serif;color:#14213a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -643,7 +643,9 @@ function bind(r){
 function openDlg(html,onSubmit,after){
  const d=$('#dlg'),f=$('#df');d._lock=0;clearInterval(d._li);if(d._ct){clearTimeout(d._ct);d._ct=0;d.classList.remove('closing');d.style.transform=''}f.innerHTML=html;
  const tok=f.dataset.tok=Math.random();f.onsubmit=ev=>{ev.preventDefault();const a=ev.submitter?.value;if(a==='x'){d.close();return}if(onSubmit(new FormData(f),a)!==false&&f.dataset.tok==tok)d.close()};
- after?.(f);trDom(f);d.showModal();
+ after?.(f);trDom(f);
+ // que no se abra el teclado solo: el foco inicial va al propio diálogo, no al primer campo
+ d.setAttribute('autofocus','');d.tabIndex=-1;d.showModal();const ae=document.activeElement;if(ae&&d.contains(ae)&&ae.matches('input,textarea,select'))d.focus({preventScroll:true});
 }
 const btns=(ok='Guardar',del)=>`<button class="pb" value="ok">${ok}</button><div class="row">${del?'<button class="gb db" value="del" formnovalidate>Borrar</button>':''}<span class="sp"></span><button class="gb" value="x" formnovalidate>Cancelar</button></div>`;
 const confirmDel=(txt,cb,ok='Sí, borrar')=>openDlg(`<h3>¿Seguro?</h3><p>${esc(txt)}</p>${btns(ok)}`,()=>cb());
